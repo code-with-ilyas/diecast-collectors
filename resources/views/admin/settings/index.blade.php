@@ -144,7 +144,7 @@
                     <div class="space-y-4">
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">WhatsApp Number</label>
-                            <input type="text" name="store_whatsapp" value="{{ $settings['store_whatsapp'] ?? '923000000000' }}"
+                            <input type="text" name="store_whatsapp" value="{{ $settings['store_whatsapp'] ?? '923491583681' }}"
                                 class="block w-full px-3 py-2.5 text-sm bg-white/[0.03] border border-white/10 rounded-lg text-white focus:outline-none focus:border-emerald-500/50">
                             <p class="text-[10px] text-slate-500 mt-1">Without + and spaces (e.g., 923001234567)</p>
                         </div>

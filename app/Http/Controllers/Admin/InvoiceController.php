@@ -51,10 +51,10 @@ class InvoiceController extends Controller
         return [
             'invoice_number' => $invoiceNumber,
             'store' => [
-                'name' => Setting::get('store_name', 'Diecast Collectors By Faizan'),
+                'name' => Setting::get('store_name', 'Faizan Diecasts'),
                 'tagline' => Setting::get('footer_description', 'Premium Hot Wheels & Diecast Models in Pakistan'),
                 'phone' => Setting::get('store_phone', '+92 349 1583681'),
-                'whatsapp' => Setting::get('store_whatsapp', '923491583681'),
+                'whatsapp' => Setting::whatsapp(),
                 'email' => Setting::get('store_email', 'hello@diecastcollectors.pk'),
                 'address' => Setting::get('store_address', 'Karachi, Pakistan'),
                 'website' => Setting::get('store_website', 'www.diecastcollectors.pk'),

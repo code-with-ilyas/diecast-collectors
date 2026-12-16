@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
+use App\Services\ImageOptimizer;
 use Illuminate\Http\Request;
 
 class SettingController extends Controller
@@ -14,8 +15,20 @@ class SettingController extends Controller
         return view('admin.settings.index', compact('settings'));
     }
 
-    public function update(Request $request)
+    public function update(Request $request, ImageOptimizer $optimizer)
     {
+        // WhatsApp number validate + normalize (0349... ya 92349... dono chalenge)
+        if ($request->filled('store_whatsapp')) {
+            $normalized = Setting::normalizeWhatsapp($request->input('store_whatsapp'));
+
+            if (! $normalized || strlen($normalized) < 10 || strlen($normalized) > 15) {
+                return back()
+                    ->withErrors(['store_whatsapp' => 'WhatsApp number durust nahi hai. Masalan: 03491583681 ya 923491583681'])
+                    ->withInput();
+            }
+
+            $request->merge(['store_whatsapp' => $normalized]);
+        }
         $textSettings = [
             // Hero content
             'hero_badge',
@@ -77,34 +90,19 @@ class SettingController extends Controller
             }
         }
 
-        // Hero image upload
+        // Hero image upload — Storage 'public' disk (optimized)
         if ($request->hasFile('hero_image')) {
             $request->validate([
                 'hero_image' => 'image|mimes:jpg,jpeg,png,webp|max:5120',
             ]);
 
-            $file = $request->file('hero_image');
-            $filename = 'hero_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-            $destinationPath = public_path('storage/hero');
-
-            if (!file_exists($destinationPath)) {
-                mkdir($destinationPath, 0777, true);
-            }
-
-            $oldImage = Setting::get('hero_image');
-            if ($oldImage && file_exists(public_path('storage/' . $oldImage))) {
-                unlink(public_path('storage/' . $oldImage));
-            }
-
-            $file->move($destinationPath, $filename);
-            Setting::set('hero_image', 'hero/' . $filename);
+            $optimizer->delete(Setting::get('hero_image'));
+            $stored = $optimizer->store($request->file('hero_image'), 'hero');
+            Setting::set('hero_image', $stored['path']);
         }
 
         if ($request->boolean('remove_hero_image')) {
-            $oldImage = Setting::get('hero_image');
-            if ($oldImage && file_exists(public_path('storage/' . $oldImage))) {
-                unlink(public_path('storage/' . $oldImage));
-            }
+            $optimizer->delete(Setting::get('hero_image'));
             Setting::set('hero_image', '');
         }
 

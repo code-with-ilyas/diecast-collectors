@@ -44,11 +44,13 @@ class CreateAdmin extends Command
             'name' => $name,
             'email' => $email,
             'password' => Hash::make($password),
-            'is_admin' => true,
         ]);
 
-        // Force set email_verified_at (bypasses fillable)
-        $user->forceFill(['email_verified_at' => now()])->save();
+        // is_admin fillable nahi hai (security) — forceFill se set karo
+        $user->forceFill([
+            'is_admin' => true,
+            'email_verified_at' => now(),
+        ])->save();
 
         $this->newLine();
         $this->info('✅ Admin user created successfully!');

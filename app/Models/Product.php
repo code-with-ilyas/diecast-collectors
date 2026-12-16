@@ -13,13 +13,25 @@ class Product extends Model
 {
     use HasFactory;
 
+    /**
+     * Product condition values (prompt ke mutabiq).
+     * Second-hand business mein condition sab se ahem hai —
+     * har card aur product page par wazeh dikhni chahiye.
+     */
+    public const CONDITIONS = [
+        'new' => 'New',
+        'used' => 'Used',
+        'loose' => 'Loose',
+        'carded' => 'Carded',
+    ];
+
     protected $fillable = [
         'category_id',
+        'brand_id',
         'name',
         'slug',
         'sku',
         'description',
-        'brand',
         'series',
         'scale',
         'condition',
@@ -78,6 +90,11 @@ class Product extends Model
         return $this->belongsTo(Category::class);
     }
 
+    public function brand(): BelongsTo
+    {
+        return $this->belongsTo(Brand::class);
+    }
+
     public function images(): HasMany
     {
         return $this->hasMany(ProductImage::class)->orderBy('sort_order');
@@ -120,6 +137,16 @@ class Product extends Model
     }
 
     // Accessors
+    public function getConditionLabelAttribute(): string
+    {
+        return self::CONDITIONS[$this->condition] ?? ucfirst((string) $this->condition);
+    }
+
+    public function getBrandNameAttribute(): ?string
+    {
+        return $this->brand?->name;
+    }
+
     public function getFinalPriceAttribute(): float
     {
         return $this->discount_price ?? $this->selling_price;

@@ -92,8 +92,9 @@
                 @endif
 
                 @if(request('brand'))
+                @php $selectedBrand = $brands->firstWhere('slug', request('brand')) ?? $brands->firstWhere('name', request('brand')) @endphp
                 <a href="{{ route('shop.index', request()->except('brand')) }}" class="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500/20 border border-cyan-500/30 px-2.5 py-1 text-xs font-semibold text-cyan-300 hover:bg-cyan-500/30 transition">
-                    🏷️ {{ request('brand') }}
+                    🏷️ {{ $selectedBrand->name ?? request('brand') }}
                     <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </a>
                 @endif
@@ -194,10 +195,11 @@
                             <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Brand</div>
                             <div class="space-y-1 max-h-48 overflow-y-auto">
                                 @foreach($brands as $brand)
-                                <a href="{{ route('shop.index', array_merge(request()->except('brand', 'page'), ['brand' => request('brand') === $brand ? null : $brand])) }}"
-                                    class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm {{ request('brand') === $brand ? 'bg-cyan-500/20 text-cyan-400 font-semibold' : 'text-slate-400 hover:text-white hover:bg-white/[0.04]' }} transition">
-                                    <span class="h-2 w-2 rounded-full {{ request('brand') === $brand ? 'bg-cyan-400' : 'bg-slate-600' }}"></span>
-                                    {{ $brand }}
+                                <a href="{{ route('shop.index', array_merge(request()->except('brand', 'page'), ['brand' => request('brand') === $brand->slug ? null : $brand->slug])) }}"
+                                    class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm {{ request('brand') === $brand->slug ? 'bg-cyan-500/20 text-cyan-400 font-semibold' : 'text-slate-400 hover:text-white hover:bg-white/[0.04]' }} transition">
+                                    <span class="h-2 w-2 rounded-full {{ request('brand') === $brand->slug ? 'bg-cyan-400' : 'bg-slate-600' }}"></span>
+                                    <span class="flex-1">{{ $brand->name }}</span>
+                                    <span class="text-[10px] text-slate-500">{{ $brand->products_count }}</span>
                                 </a>
                                 @endforeach
                             </div>
@@ -224,7 +226,7 @@
                         <div class="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4">
                             <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Condition</div>
                             <div class="space-y-1">
-                                @foreach(['new' => 'New', 'used' => 'Used', 'opened' => 'Opened'] as $value => $label)
+                                @foreach(\App\Models\Product::CONDITIONS as $value => $label)
                                 <a href="{{ route('shop.index', array_merge(request()->except('condition', 'page'), ['condition' => request('condition') === $value ? null : $value])) }}"
                                     class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm {{ request('condition') === $value ? 'bg-emerald-500/20 text-emerald-400 font-semibold' : 'text-slate-400 hover:text-white hover:bg-white/[0.04]' }} transition">
                                     <span class="h-2 w-2 rounded-full {{ request('condition') === $value ? 'bg-emerald-400' : 'bg-slate-600' }}"></span>
@@ -349,7 +351,7 @@
                                 <div class="absolute inset-0 bg-[linear-gradient(to_right,#ffffff06_1px,transparent_1px),linear-gradient(to_bottom,#ffffff06_1px,transparent_1px)] bg-[size:24px_24px] opacity-60"></div>
                                 <div class="relative flex h-full items-center justify-center">
                                     @if($product->primaryImage)
-                                    <img src="{{ asset('storage/' . $product->primaryImage->image_path) }}" alt="{{ $product->name }}" class="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                    <img src="{{ $product->primaryImage->thumbnail_url }}" alt="{{ $product->name }}" class="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500">
                                     @else
                                     <svg class="h-20 w-20 text-white/20" fill="currentColor" viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99z"/></svg>
                                     @endif
@@ -384,7 +386,7 @@
                                 <div class="truncate font-bold text-sm text-white">{{ $product->name }}</div>
                                 <div class="mt-1 text-[11px] text-slate-500 font-medium">
                                     {{ $product->category->name ?? 'Uncategorized' }}
-                                    @if($product->brand) · {{ $product->brand }} @endif
+                                    @if($product->brand) · {{ $product->brand->name }} @endif
                                     @if($product->scale) · {{ $product->scale }} @endif
                                 </div>
 

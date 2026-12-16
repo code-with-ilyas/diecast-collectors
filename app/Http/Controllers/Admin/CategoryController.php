@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Services\ImageOptimizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -36,7 +37,7 @@ class CategoryController extends Controller
         return view('admin.categories.create');
     }
 
-    public function store(Request $request)
+    public function store(Request $request, ImageOptimizer $optimizer)
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:categories,name',
@@ -59,18 +60,9 @@ class CategoryController extends Controller
             $counter++;
         }
 
-        // ✅ Image upload — public/storage method (aap ka bataya hua)
+        // Image upload — Storage 'public' disk (optimized)
         if ($request->hasFile('image')) {
-            $file = $request->file('image');
-            $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-            $destinationPath = public_path('storage/categories');
-
-            if (!file_exists($destinationPath)) {
-                mkdir($destinationPath, 0777, true);
-            }
-
-            $file->move($destinationPath, $filename);
-            $validated['image'] = 'categories/' . $filename;
+            $validated['image'] = $optimizer->store($request->file('image'), 'categories')['path'];
         }
 
         Category::create($validated);
@@ -92,7 +84,7 @@ class CategoryController extends Controller
         return view('admin.categories.edit', compact('category'));
     }
 
-    public function update(Request $request, Category $category)
+    public function update(Request $request, Category $category, ImageOptimizer $optimizer)
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:categories,name,' . $category->id,
@@ -121,33 +113,14 @@ class CategoryController extends Controller
 
         // Remove old image if requested
         if ($request->boolean('remove_image') && $category->image) {
-            $oldPath = public_path('storage/' . $category->image);
-            if (file_exists($oldPath)) {
-                unlink($oldPath);
-            }
+            $optimizer->delete($category->image);
             $validated['image'] = null;
         }
 
-        // ✅ Upload new image — public/storage method
+        // Upload new image — Storage 'public' disk (optimized)
         if ($request->hasFile('image')) {
-            // Delete old image first
-            if ($category->image) {
-                $oldPath = public_path('storage/' . $category->image);
-                if (file_exists($oldPath)) {
-                    unlink($oldPath);
-                }
-            }
-
-            $file = $request->file('image');
-            $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-            $destinationPath = public_path('storage/categories');
-
-            if (!file_exists($destinationPath)) {
-                mkdir($destinationPath, 0777, true);
-            }
-
-            $file->move($destinationPath, $filename);
-            $validated['image'] = 'categories/' . $filename;
+            $optimizer->delete($category->image);
+            $validated['image'] = $optimizer->store($request->file('image'), 'categories')['path'];
         }
 
         $category->update($validated);
@@ -156,7 +129,7 @@ class CategoryController extends Controller
             ->with('success', 'Category updated successfully!');
     }
 
-    public function destroy(Category $category)
+    public function destroy(Category $category, ImageOptimizer $optimizer)
     {
         // Check if has products
         if ($category->products()->count() > 0) {
@@ -164,14 +137,8 @@ class CategoryController extends Controller
                 ->with('error', 'Cannot delete category with products. Please reassign or delete products first.');
         }
 
-        DB::transaction(function () use ($category) {
-            // Delete image file
-            if ($category->image) {
-                $oldPath = public_path('storage/' . $category->image);
-                if (file_exists($oldPath)) {
-                    unlink($oldPath);
-                }
-            }
+        DB::transaction(function () use ($category, $optimizer) {
+            $optimizer->delete($category->image);
             $category->delete();
         });
 

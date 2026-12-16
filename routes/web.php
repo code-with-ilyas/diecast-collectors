@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\InvoiceController;
@@ -29,7 +30,10 @@ Route::get('/offers/{offer:slug}', [PublicOfferController::class, 'show'])->name
 
 Route::get('/product/{slug}', [PublicProductController::class, 'show'])->name('products.show');
 
-Route::post('/reviews', [PublicReviewController::class, 'store'])->name('reviews.store');
+// Review spam se bachav: ek IP se 1 minute mein max 3 reviews
+Route::post('/reviews', [PublicReviewController::class, 'store'])
+    ->middleware('throttle:3,1')
+    ->name('reviews.store');
 
 // ✅ BLOG ROUTES
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
@@ -46,6 +50,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('products/{product}/gallery', [AdminProductController::class, 'gallery'])->name('products.gallery');
 
     Route::resource('categories', CategoryController::class);
+    Route::resource('brands', BrandController::class);
     Route::resource('sales', SaleController::class);
     Route::get('sales/{sale}/invoice', [InvoiceController::class, 'preview'])->name('sales.invoice.preview');
     Route::get('sales/{sale}/invoice/download', [InvoiceController::class, 'download'])->name('sales.invoice.download');

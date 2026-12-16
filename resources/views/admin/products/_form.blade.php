@@ -63,17 +63,49 @@
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Condition *</label>
                         <select name="condition" required class="block w-full px-3 py-2.5 text-sm bg-[#0f0d14] border border-white/10 rounded-lg text-white focus:outline-none focus:border-violet-500/50">
-                            <option value="new" class="bg-[#0f0d14] text-white" {{ old('condition', $product->condition ?? 'new') == 'new' ? 'selected' : '' }}>New</option>
-                            <option value="used" class="bg-[#0f0d14] text-white" {{ old('condition', $product->condition ?? '') == 'used' ? 'selected' : '' }}>Used</option>
-                            <option value="opened" class="bg-[#0f0d14] text-white" {{ old('condition', $product->condition ?? '') == 'opened' ? 'selected' : '' }}>Opened</option>
+                            @foreach(\App\Models\Product::CONDITIONS as $value => $label)
+                            <option value="{{ $value }}" class="bg-[#0f0d14] text-white" {{ old('condition', $product->condition ?? 'new') == $value ? 'selected' : '' }}>{{ $label }}</option>
+                            @endforeach
                         </select>
                     </div>
                 </div>
                 <div class="grid grid-cols-3 gap-3">
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Brand</label>
-                        <input type="text" name="brand" value="{{ old('brand', $product->brand ?? '') }}" placeholder="Hot Wheels"
-                            class="block w-full px-3 py-2.5 text-sm bg-white/[0.03] border border-white/10 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-violet-500/50">
+                        <div class="searchable-dropdown relative" data-index="brand">
+                            <input type="hidden" name="brand_id" class="dropdown-hidden-input" value="{{ old('brand_id', $product->brand_id ?? '') }}">
+                            <button type="button" class="dropdown-trigger w-full flex items-center justify-between px-3 py-2.5 text-sm bg-[#0f0d14] border border-white/10 rounded-lg text-white focus:outline-none focus:border-violet-500/50 text-left">
+                                <span class="dropdown-label {{ old('brand_id', $product->brand_id ?? '') ? 'text-white' : 'text-slate-400' }}">
+                                    @php
+                                        $selectedBrandId = old('brand_id', $product->brand_id ?? '');
+                                        $selectedBrand = $selectedBrandId ? ($brands ?? collect())->firstWhere('id', $selectedBrandId) : null;
+                                    @endphp
+                                    {{ $selectedBrand ? $selectedBrand->name : '— Select Brand —' }}
+                                </span>
+                                <svg class="h-4 w-4 text-slate-500 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                            </button>
+                            <div class="dropdown-menu hidden absolute z-50 mt-1 w-full bg-[#0f0d14] border border-white/10 rounded-lg shadow-2xl shadow-black/60 overflow-hidden">
+                                <div class="p-2 border-b border-white/10">
+                                    <div class="relative">
+                                        <input type="text" class="dropdown-search w-full px-3 py-2 pl-9 text-sm bg-white/[0.03] border border-white/10 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-violet-500/50" placeholder="Search brand...">
+                                        <svg class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                                    </div>
+                                </div>
+                                <div class="dropdown-options max-h-60 overflow-y-auto">
+                                    <div class="dropdown-option px-3 py-2 text-sm cursor-pointer hover:bg-white/[0.06] transition border-b border-white/[0.03]"
+                                        data-id="" data-name="— Select Brand —" data-search="select none">
+                                        <div class="font-semibold text-slate-400">— Select Brand —</div>
+                                    </div>
+                                    @foreach($brands ?? [] as $brandOption)
+                                    <div class="dropdown-option px-3 py-2 text-sm cursor-pointer hover:bg-white/[0.06] transition border-b border-white/[0.03]"
+                                        data-id="{{ $brandOption->id }}" data-name="{{ $brandOption->name }}" data-search="{{ strtolower($brandOption->name) }}">
+                                        <div class="font-semibold text-white truncate">{{ $brandOption->name }}</div>
+                                    </div>
+                                    @endforeach
+                                    <div class="no-results hidden px-3 py-4 text-sm text-center text-slate-500">No brands found — pehle Brands page se brand add karen</div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Series</label>
@@ -129,7 +161,7 @@
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     @foreach($product->images as $img)
                     <div class="relative group rounded-lg overflow-hidden border border-white/10 bg-white/[0.02]">
-                        <img src="{{ asset('storage/' . $img->image_path) }}" class="w-full h-24 object-cover">
+                        <img src="{{ $img->thumbnail_url }}" class="w-full h-24 object-cover">
                         @if($img->is_primary)
                             <span class="absolute top-1 left-1 rounded bg-violet-500 px-1.5 py-0.5 text-[9px] font-bold text-white shadow">MAIN</span>
                         @endif

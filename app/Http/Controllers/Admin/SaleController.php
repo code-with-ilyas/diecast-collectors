@@ -68,24 +68,35 @@ class SaleController extends Controller
 
         try {
             DB::transaction(function () use ($validated) {
-                $itemData = [];
-                foreach ($validated['items'] as $index => $item) {
-                    $product = Product::findOrFail($item['product_id']);
+                // Stock race se bachne ke liye pehle tamam products ki rows lock karo,
+                // phir locked (fresh) stock par validation karo.
+                $products = $this->lockProducts(collect($validated['items'])->pluck('product_id')->all());
+
+                // Ek hi product do lines mein ho to quantity jama karke check karo
+                $requiredQty = collect($validated['items'])
+                    ->groupBy('product_id')
+                    ->map(fn ($lines) => $lines->sum('quantity'));
+
+                foreach ($requiredQty as $productId => $quantity) {
+                    $product = $products->get((int) $productId);
 
                     if ($product->stock_quantity <= 0) {
                         throw new \Exception("❌ OUT OF STOCK: '{$product->name}' ka stock 0 hai. Sale record nahi ho sakti. Pehle stock add karein.");
                     }
 
-                    if ($product->stock_quantity < $item['quantity']) {
-                        throw new \Exception("❌ NOT ENOUGH STOCK: '{$product->name}' ka stock sirf {$product->stock_quantity} hai. Aap ne {$item['quantity']} bechne ki koshish ki.");
+                    if ($product->stock_quantity < $quantity) {
+                        throw new \Exception("❌ NOT ENOUGH STOCK: '{$product->name}' ka stock sirf {$product->stock_quantity} hai. Aap ne {$quantity} bechne ki koshish ki.");
                     }
 
                     if ($product->status === 'sold') {
                         throw new \Exception("❌ PRODUCT SOLD: '{$product->name}' already 'sold' mark hai. Sale record nahi ho sakti.");
                     }
+                }
 
+                $itemData = [];
+                foreach ($validated['items'] as $item) {
                     $itemData[] = [
-                        'product' => $product,
+                        'product' => $products->get((int) $item['product_id']),
                         'quantity' => $item['quantity'],
                         'selling_price' => $item['selling_price'],
                     ];
@@ -197,9 +208,15 @@ class SaleController extends Controller
 
         try {
             DB::transaction(function () use ($validated, $sale) {
-                // STEP 1: Restore old stock + UNSOLD old offer items
+                // STEP 0: Purane + naye tamam products ki rows lock karo
+                $productIds = $sale->items->pluck('product_id')
+                    ->merge(collect($validated['items'])->pluck('product_id'))
+                    ->all();
+                $products = $this->lockProducts($productIds);
+
+                // STEP 1: Restore old stock + UNSOLD old offer items (locked rows par)
                 foreach ($sale->items as $oldItem) {
-                    $product = Product::find($oldItem->product_id);
+                    $product = $products->get((int) $oldItem->product_id);
                     if ($product) {
                         $product->stock_quantity += $oldItem->quantity;
                         if ($product->stock_quantity > 0 && $product->status === 'sold') {
@@ -220,21 +237,27 @@ class SaleController extends Controller
                 // STEP 2: Delete old sale items
                 $sale->items()->delete();
 
-                // STEP 3: Validate new items stock
-                $itemData = [];
-                foreach ($validated['items'] as $item) {
-                    $product = Product::findOrFail($item['product_id']);
+                // STEP 3: Validate new items stock (locked, restore ke baad wali values)
+                $requiredQty = collect($validated['items'])
+                    ->groupBy('product_id')
+                    ->map(fn ($lines) => $lines->sum('quantity'));
+
+                foreach ($requiredQty as $productId => $quantity) {
+                    $product = $products->get((int) $productId);
 
                     if ($product->stock_quantity <= 0) {
                         throw new \Exception("❌ OUT OF STOCK: '{$product->name}' ka stock 0 hai.");
                     }
 
-                    if ($product->stock_quantity < $item['quantity']) {
+                    if ($product->stock_quantity < $quantity) {
                         throw new \Exception("❌ NOT ENOUGH STOCK: '{$product->name}' ka stock sirf {$product->stock_quantity} hai.");
                     }
+                }
 
+                $itemData = [];
+                foreach ($validated['items'] as $item) {
                     $itemData[] = [
-                        'product' => $product,
+                        'product' => $products->get((int) $item['product_id']),
                         'quantity' => $item['quantity'],
                         'selling_price' => $item['selling_price'],
                     ];
@@ -316,8 +339,10 @@ class SaleController extends Controller
     {
         try {
             DB::transaction(function () use ($sale) {
+                $products = $this->lockProducts($sale->items->pluck('product_id')->all());
+
                 foreach ($sale->items as $item) {
-                    $product = $item->product;
+                    $product = $products->get((int) $item->product_id);
                     if ($product) {
                         $newStock = $product->stock_quantity + $item->quantity;
                         $product->stock_quantity = $newStock;
@@ -345,5 +370,21 @@ class SaleController extends Controller
         } catch (\Exception $e) {
             return back()->withErrors(['error' => $e->getMessage()]);
         }
+    }
+
+    /**
+     * Products ki rows lock karke id => Product map deta hai.
+     * Id order mein lock karne se deadlock ka khatra kam hota hai.
+     * Transaction ke andar hi call karna hai.
+     */
+    private function lockProducts(array $productIds)
+    {
+        $ids = collect($productIds)->map(fn ($id) => (int) $id)->unique()->sort()->values();
+
+        return Product::whereIn('id', $ids)
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get()
+            ->keyBy('id');
     }
 }

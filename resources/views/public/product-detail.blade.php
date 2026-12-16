@@ -123,7 +123,7 @@
                         <button onclick="event.stopPropagation(); changeImage({{ $index }})"
                             data-thumb-index="{{ $index }}"
                             class="thumb-btn aspect-square rounded-lg border-2 border-white/10 overflow-hidden hover:border-violet-500/70 transition-all duration-200 {{ $index === 0 ? 'border-violet-500 ring-2 ring-violet-500/30' : '' }}">
-                            <img src="{{ asset('storage/' . $image->image_path) }}" alt="{{ $product->name }}" class="h-full w-full object-cover">
+                            <img src="{{ $image->thumbnail_url }}" alt="{{ $product->name }}" class="h-full w-full object-cover">
                         </button>
                         @endforeach
                     </div>
@@ -159,7 +159,7 @@
                         @if($product->brand)
                         <div class="rounded-lg border border-white/10 bg-white/[0.02] p-3">
                             <div class="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Brand</div>
-                            <div class="text-sm font-semibold text-white mt-1">{{ $product->brand }}</div>
+                            <div class="text-sm font-semibold text-white mt-1">{{ $product->brand->name }}</div>
                         </div>
                         @endif
                         @if($product->series)
@@ -189,7 +189,7 @@
 
                     @if($product->is_available)
                     <div class="space-y-3">
-                        <a href="https://api.whatsapp.com/send?phone={{ $store['whatsapp'] }}&text={{ urlencode($whatsappMessage) }}"
+                        <a href="{{ $whatsappOrderUrl }}"
                             target="_blank"
                             rel="noopener noreferrer"
                             class="w-full inline-flex items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 px-6 py-4 font-bold text-white shadow-lg shadow-emerald-500/30 hover:from-emerald-400 hover:to-emerald-500 hover:shadow-emerald-500/50 hover:-translate-y-0.5 transition-all duration-200 text-base">

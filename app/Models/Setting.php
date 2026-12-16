@@ -41,4 +41,50 @@ class Setting extends Model
             ['value' => is_array($value) ? json_encode($value) : (string) $value, 'type' => $type]
         );
     }
+
+    /**
+     * Shop ka WhatsApp number — ek hi source (settings table).
+     * Settings mein na ho to ye default istemal hoga.
+     * Number hamesha wa.me format mein milega (sirf digits, 92 se shuru).
+     */
+    public const DEFAULT_WHATSAPP = '923491583681';
+
+    public static function whatsapp(): string
+    {
+        $number = (string) static::get('store_whatsapp', self::DEFAULT_WHATSAPP);
+
+        return static::normalizeWhatsapp($number) ?: self::DEFAULT_WHATSAPP;
+    }
+
+    public static function normalizeWhatsapp(?string $number): ?string
+    {
+        if ($number === null) {
+            return null;
+        }
+
+        $digits = preg_replace('/\D+/', '', $number);
+
+        if ($digits === '') {
+            return null;
+        }
+
+        // Local format 03xx... → 923xx...
+        if (str_starts_with($digits, '0')) {
+            $digits = '92' . substr($digits, 1);
+        }
+
+        return $digits;
+    }
+
+    /**
+     * Store info ek jagah se — controllers/views yahi istemal karen.
+     */
+    public static function storeInfo(): array
+    {
+        return [
+            'whatsapp' => static::whatsapp(),
+            'email' => static::get('store_email', 'hello@diecastcollectors.pk'),
+            'phone' => static::get('store_phone', '+92 349 1583681'),
+        ];
+    }
 }

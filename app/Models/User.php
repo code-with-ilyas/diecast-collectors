@@ -10,12 +10,15 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
+    /**
+     * NOTE: 'is_admin' jaan boojh kar fillable mein NAHI hai (P0 Fix 1).
+     * Admin sirf AdminSeeder / admin:create command se banta hai —
+     * request data se koi khud ko admin nahi bana sakta.
+     */
     protected $fillable = [
         'name',
         'email',
         'password',
-        'is_admin',
-        'email_verified_at',
     ];
 
     protected $hidden = [

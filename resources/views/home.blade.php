@@ -243,7 +243,7 @@
                         <div class="relative flex h-full items-center justify-center">
                             @if($product->images->count() > 0)
                             @foreach($product->images->take(3) as $index => $img)
-                            <img src="{{ asset('storage/' . $img->image_path) }}"
+                            <img src="{{ $img->thumbnail_url }}"
                                 alt="{{ $product->name }}"
                                 class="product-img product-img-{{ $product->id }} absolute inset-0 h-full w-full object-cover transition-opacity duration-500 {{ $index === 0 ? 'opacity-100' : 'opacity-0' }} group-hover:scale-105">
                             @endforeach
@@ -291,7 +291,7 @@
                     <div class="p-4">
                         <div class="truncate font-bold text-sm text-white">{{ $product->name }}</div>
                         <div class="mt-1 text-[11px] text-slate-500 font-medium tracking-wide">
-                            {{ $product->category->name ?? 'Uncategorized' }} · {{ $product->scale ?? '—' }} · {{ ucfirst($product->condition) }}
+                            {{ $product->category->name ?? 'Uncategorized' }} · {{ $product->scale ?? '—' }} · {{ $product->condition_label }}
                         </div>
 
                         <div class="mt-2 flex items-center gap-1 text-[10px] font-semibold {{ $product->is_available ? 'text-slate-400' : 'text-red-400' }}">
@@ -382,7 +382,7 @@
                         <div class="absolute inset-0 bg-[linear-gradient(to_right,#ffffff06_1px,transparent_1px),linear-gradient(to_bottom,#ffffff06_1px,transparent_1px)] bg-[size:24px_24px] opacity-60"></div>
                         <div class="relative flex h-full items-center justify-center">
                             @if($product->primaryImage)
-                            <img src="{{ asset('storage/' . $product->primaryImage->image_path) }}" alt="{{ $product->name }}" class="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <img src="{{ $product->primaryImage->thumbnail_url }}" alt="{{ $product->name }}" class="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500">
                             @else
                             <svg class="h-20 w-20 text-white/20 group-hover:text-white/30 group-hover:scale-110 transition-all duration-500" fill="currentColor" viewBox="0 0 24 24">
                                 <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99z" />
@@ -478,7 +478,7 @@
                 <div class="group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-b from-white/[0.03] to-white/[0.01] transition-all duration-300 hover:border-slate-500/30">
                     <div class="relative aspect-square overflow-hidden bg-gradient-to-br from-slate-500/[0.08] to-slate-700/[0.08]">
                         @if($product->primaryImage)
-                        <img src="{{ asset('storage/' . $product->primaryImage->image_path) }}" alt="{{ $product->name }}" class="h-full w-full object-cover grayscale-[40%] group-hover:grayscale-0 transition-all duration-500">
+                        <img src="{{ $product->primaryImage->thumbnail_url }}" alt="{{ $product->name }}" class="h-full w-full object-cover grayscale-[40%] group-hover:grayscale-0 transition-all duration-500">
                         @else
                         <div class="flex h-full items-center justify-center">
                             <svg class="h-20 w-20 text-white/20" fill="currentColor" viewBox="0 0 24 24">

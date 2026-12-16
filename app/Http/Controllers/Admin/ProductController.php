@@ -3,25 +3,28 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductImage;
+use App\Services\ImageOptimizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class ProductController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Product::with(['category', 'primaryImage'])->withCount('images');
+        $query = Product::with(['category', 'brand', 'primaryImage'])->withCount('images');
 
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
                     ->orWhere('sku', 'like', "%{$search}%")
-                    ->orWhere('brand', 'like', "%{$search}%");
+                    ->orWhereHas('brand', fn ($bq) => $bq->where('name', 'like', "%{$search}%"));
             });
         }
 
@@ -42,19 +45,20 @@ class ProductController extends Controller
     public function create()
     {
         $categories = Category::active()->ordered()->get();
-        return view('admin.products.create', compact('categories'));
+        $brands = Brand::active()->ordered()->get();
+        return view('admin.products.create', compact('categories', 'brands'));
     }
 
-    public function store(Request $request)
+    public function store(Request $request, ImageOptimizer $optimizer)
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'category_id' => 'nullable|exists:categories,id',
+            'brand_id' => 'nullable|exists:brands,id',
             'description' => 'nullable|string',
-            'brand' => 'nullable|string|max:255',
             'series' => 'nullable|string|max:255',
             'scale' => 'nullable|string|max:50',
-            'condition' => 'required|in:new,used,opened',
+            'condition' => ['required', Rule::in(array_keys(Product::CONDITIONS))],
             'cost_price' => 'required|numeric|min:0',
             'selling_price' => 'required|numeric|min:0',
             'discount_price' => 'nullable|numeric|min:0|lt:selling_price',
@@ -77,23 +81,18 @@ class ProductController extends Controller
             $counter++;
         }
 
-        DB::transaction(function () use ($validated, $request) {
+        DB::transaction(function () use ($validated, $request, $optimizer) {
             $product = Product::create($validated);
 
-            // ✅ Upload images — public/storage method
+            // Images Storage 'public' disk par — optimized + thumbnail ke sath
             if ($request->hasFile('images')) {
-                $destinationPath = public_path('storage/products');
-                if (!file_exists($destinationPath)) {
-                    mkdir($destinationPath, 0777, true);
-                }
-
                 foreach ($request->file('images') as $index => $image) {
-                    $filename = time() . '_' . uniqid() . '_' . $index . '.' . $image->getClientOriginalExtension();
-                    $image->move($destinationPath, $filename);
+                    $stored = $optimizer->store($image, 'products', withThumbnail: true);
 
                     ProductImage::create([
                         'product_id' => $product->id,
-                        'image_path' => 'products/' . $filename,
+                        'image_path' => $stored['path'],
+                        'thumbnail_path' => $stored['thumbnail_path'],
                         'alt_text' => $product->name,
                         'sort_order' => $index,
                         'is_primary' => $index === 0,
@@ -108,7 +107,7 @@ class ProductController extends Controller
 
     public function show(Product $product)
     {
-        $product->load(['category', 'images']);
+        $product->load(['category', 'brand', 'images']);
         return view('admin.products.show', compact('product'));
     }
 
@@ -128,19 +127,20 @@ class ProductController extends Controller
     {
         $product->load('images');
         $categories = Category::active()->ordered()->get();
-        return view('admin.products.edit', compact('product', 'categories'));
+        $brands = Brand::active()->ordered()->get();
+        return view('admin.products.edit', compact('product', 'categories', 'brands'));
     }
 
-    public function update(Request $request, Product $product)
+    public function update(Request $request, Product $product, ImageOptimizer $optimizer)
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'category_id' => 'nullable|exists:categories,id',
+            'brand_id' => 'nullable|exists:brands,id',
             'description' => 'nullable|string',
-            'brand' => 'nullable|string|max:255',
             'series' => 'nullable|string|max:255',
             'scale' => 'nullable|string|max:50',
-            'condition' => 'required|in:new,used,opened',
+            'condition' => ['required', Rule::in(array_keys(Product::CONDITIONS))],
             'cost_price' => 'required|numeric|min:0',
             'selling_price' => 'required|numeric|min:0',
             'discount_price' => 'nullable|numeric|min:0|lt:selling_price',
@@ -171,7 +171,7 @@ class ProductController extends Controller
             $validated['slug'] = $newSlug;
         }
 
-        DB::transaction(function () use ($validated, $request, $product) {
+        DB::transaction(function () use ($validated, $request, $product, $optimizer) {
             $product->update($validated);
 
             // Delete selected images
@@ -181,10 +181,7 @@ class ProductController extends Controller
                     ->get();
 
                 foreach ($imagesToDelete as $img) {
-                    $oldPath = public_path('storage/' . $img->image_path);
-                    if (file_exists($oldPath)) {
-                        unlink($oldPath);
-                    }
+                    $optimizer->deleteProductImage($img->image_path, $img->thumbnail_path);
                     $img->delete();
                 }
             }
@@ -206,23 +203,18 @@ class ProductController extends Controller
                 }
             }
 
-            // ✅ Upload new images — public/storage method
+            // Upload new images — Storage 'public' disk, optimized + thumbnail
             if ($request->hasFile('images')) {
-                $destinationPath = public_path('storage/products');
-                if (!file_exists($destinationPath)) {
-                    mkdir($destinationPath, 0777, true);
-                }
-
                 $maxSort = $product->images()->max('sort_order') ?? -1;
                 $hasPrimary = $product->images()->where('is_primary', true)->exists();
 
                 foreach ($request->file('images') as $index => $image) {
-                    $filename = time() . '_' . uniqid() . '_' . $index . '.' . $image->getClientOriginalExtension();
-                    $image->move($destinationPath, $filename);
+                    $stored = $optimizer->store($image, 'products', withThumbnail: true);
 
                     ProductImage::create([
                         'product_id' => $product->id,
-                        'image_path' => 'products/' . $filename,
+                        'image_path' => $stored['path'],
+                        'thumbnail_path' => $stored['thumbnail_path'],
                         'alt_text' => $product->name,
                         'sort_order' => $maxSort + $index + 1,
                         'is_primary' => !$hasPrimary && $index === 0,
@@ -235,15 +227,12 @@ class ProductController extends Controller
             ->with('success', 'Product updated successfully!');
     }
 
-    public function destroy(Product $product)
+    public function destroy(Product $product, ImageOptimizer $optimizer)
     {
-        DB::transaction(function () use ($product) {
-            // Delete all image files
+        DB::transaction(function () use ($product, $optimizer) {
+            // Delete all image files (main + thumbnail)
             foreach ($product->images as $image) {
-                $oldPath = public_path('storage/' . $image->image_path);
-                if (file_exists($oldPath)) {
-                    unlink($oldPath);
-                }
+                $optimizer->deleteProductImage($image->image_path, $image->thumbnail_path);
             }
             $product->delete();
         });
