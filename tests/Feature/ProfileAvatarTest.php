@@ -125,6 +125,19 @@ class ProfileAvatarTest extends TestCase
         Storage::disk('public')->assertExists($user->avatar);
     }
 
+    public function test_avatar_validation_message_is_clear(): void
+    {
+        $user = User::factory()->create(['is_admin' => true]);
+        $file = UploadedFile::fake()->create('photo.jpg', 11000, 'image/jpeg');
+
+        $this->actingAs($user)
+            ->from('/profile')
+            ->post('/profile/avatar', ['avatar' => $file])
+            ->assertSessionHasErrors([
+                'avatar' => 'Photo 10MB se bari hai. Is se chhoti photo chunen.',
+            ]);
+    }
+
     public function test_user_can_remove_avatar(): void
     {
         Storage::fake('public');

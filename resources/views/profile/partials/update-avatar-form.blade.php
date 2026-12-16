@@ -40,7 +40,7 @@
                     </svg>
                     Photo Chunen
                 </label>
-                <input id="avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" x-on:change="pick($event)">
+                <input id="avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/webp,image/bmp,image/gif" class="hidden" x-on:change="pick($event)">
 
                 <span x-show="fileName" x-cloak x-text="fileName" class="max-w-full truncate text-xs text-slate-400"></span>
 
@@ -53,7 +53,13 @@
                 </button>
             </form>
 
-            <x-input-error :messages="$errors->get('avatar')" class="text-red-400" />
+            @if ($errors->has('avatar'))
+                <div class="rounded-lg border border-red-500/50 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-300">
+                    @foreach ($errors->get('avatar') as $message)
+                        <p>{{ $message }}</p>
+                    @endforeach
+                </div>
+            @endif
 
             @if ($user->avatar)
                 <form method="post" action="{{ route('profile.avatar.destroy') }}">
