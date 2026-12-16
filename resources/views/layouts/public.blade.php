@@ -42,6 +42,20 @@
             </nav>
 
             <div class="flex shrink-0 items-center gap-2">
+                @auth
+                    <a href="{{ route('dashboard') }}" aria-label="Admin Dashboard"
+                       class="inline-flex items-center gap-1.5 rounded-full border-2 border-neutral-900 px-2.5 py-1.5 text-sm font-bold text-neutral-900 transition hover:bg-neutral-900 hover:text-white sm:px-3.5 sm:py-2">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                        <span class="hidden sm:inline">Dashboard</span>
+                    </a>
+                @else
+                    <a href="{{ route('login') }}" aria-label="Admin Login"
+                       class="inline-flex items-center gap-1.5 rounded-full border-2 border-neutral-900 px-2.5 py-1.5 text-sm font-bold text-neutral-900 transition hover:bg-neutral-900 hover:text-white sm:px-3.5 sm:py-2">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                        <span class="hidden sm:inline">Admin Login</span>
+                    </a>
+                @endauth
+
                 <a href="{{ $whatsappChatUrl }}" target="_blank" rel="noopener noreferrer"
                    class="inline-flex items-center gap-1.5 rounded-full bg-green-500 px-3.5 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-green-600">
                     <x-public.whatsapp-icon class="h-4 w-4" />

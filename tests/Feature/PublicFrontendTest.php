@@ -255,4 +255,27 @@ class PublicFrontendTest extends TestCase
             ->assertSee('Diecast Care Guide')
             ->assertSee('Diecast cars ko dhool se bachayen', false);
     }
+
+    public function test_guest_sees_admin_login_link_in_header(): void
+    {
+        $response = $this->get(route('home'));
+
+        $response->assertOk();
+        // Header wala login link (aria-label sirf header link par hai)
+        $response->assertSee('aria-label="Admin Login"', false);
+        $response->assertSee(route('login'), false);
+        $response->assertDontSee('aria-label="Admin Dashboard"', false);
+    }
+
+    public function test_admin_sees_dashboard_link_in_header(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+
+        $response = $this->actingAs($admin)->get(route('home'));
+
+        $response->assertOk();
+        $response->assertSee('aria-label="Admin Dashboard"', false);
+        $response->assertSee(route('dashboard'), false);
+        $response->assertDontSee('aria-label="Admin Login"', false);
+    }
 }
