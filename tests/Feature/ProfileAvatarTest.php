@@ -99,11 +99,30 @@ class ProfileAvatarTest extends TestCase
         $user = User::factory()->create();
 
         $response = $this->actingAs($user)->from('/profile')->post('/profile/avatar', [
-            'avatar' => UploadedFile::fake()->image('big.jpg', 100, 100)->size(3000),
+            'avatar' => UploadedFile::fake()->image('big.jpg', 100, 100)->size(11000),
         ]);
 
         $response->assertSessionHasErrors('avatar');
         $this->assertNull($user->refresh()->avatar);
+    }
+
+    public function test_typical_phone_photo_over_2mb_is_accepted(): void
+    {
+        // Regression: limit 2MB thi, mobile ki aam photo (3-6MB) reject ho
+        // jati thi aur profile photo kabhi save nahi hoti thi.
+        Storage::fake('public');
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->post('/profile/avatar', [
+            'avatar' => UploadedFile::fake()->image('phone.jpg', 1200, 900)->size(5000),
+        ]);
+
+        $response->assertSessionHasNoErrors()
+            ->assertSessionHas('status', 'avatar-updated');
+
+        $user->refresh();
+        $this->assertNotNull($user->avatar);
+        Storage::disk('public')->assertExists($user->avatar);
     }
 
     public function test_user_can_remove_avatar(): void
