@@ -25,10 +25,14 @@ class SettingSeeder extends Seeder
             ['key' => 'stats_label_sold', 'value' => 'Sold', 'type' => 'string'],
 
             // Store info
-            ['key' => 'store_name', 'value' => 'Faizan Diecasts', 'type' => 'string'],
+            ['key' => 'store_name', 'value' => 'Diecast Collectors By Faizan', 'type' => 'string'],
             ['key' => 'store_whatsapp', 'value' => '923491583681', 'type' => 'string'],
             ['key' => 'store_email', 'value' => 'hello@diecastcollectors.pk', 'type' => 'string'],
             ['key' => 'store_phone', 'value' => '+92 349 1583681', 'type' => 'string'],
+
+            // Social links — admin panel se bhare jayenge; khali hon to footer mein nazar nahi aate
+            ['key' => 'facebook_url', 'value' => '', 'type' => 'string'],
+            ['key' => 'instagram_url', 'value' => '', 'type' => 'string'],
         ];
 
         foreach ($settings as $setting) {
@@ -40,5 +44,10 @@ class SettingSeeder extends Seeder
         Setting::where('key', 'store_whatsapp')
             ->where('value', '923000000000')
             ->update(['value' => '923491583681']);
+
+        // Purana default naam naye brand naam se badal do (admin ka set kiya hua naam mehfooz rahega)
+        Setting::where('key', 'store_name')
+            ->where('value', 'Faizan Diecasts')
+            ->update(['value' => 'Diecast Collectors By Faizan']);
     }
 }

@@ -22,7 +22,7 @@ class WhatsApp
     }
 
     /**
-     * Product order ka tayyar message (prompt wala format + Photo line).
+     * Product order ka tayyar message (prompt wala format + Condition/Scale + Photo line).
      */
     public static function productOrderMessage(Product $product): string
     {
@@ -31,9 +31,15 @@ class WhatsApp
             '',
             'Product: ' . $product->name,
             'Product ID: ' . $product->sku,
-            'Price: Rs. ' . number_format($product->final_price),
-            'Link: ' . route('products.show', $product->slug),
+            'Condition: ' . $product->condition_label,
         ];
+
+        if ($product->scale) {
+            $lines[] = 'Scale: ' . $product->scale;
+        }
+
+        $lines[] = 'Price: Rs. ' . number_format($product->final_price);
+        $lines[] = 'Link: ' . route('products.show', $product->slug);
 
         $image = $product->primaryImage ?? $product->images->first();
         if ($image) {
@@ -41,6 +47,38 @@ class WhatsApp
         }
 
         return implode("\n", $lines);
+    }
+
+    /**
+     * Offer item order ka message — offer price ke sath, photo link bhi shamil.
+     */
+    public static function offerOrderMessage(\App\Models\Offer $offer, \App\Models\OfferItem $item): string
+    {
+        $product = $item->product;
+
+        $lines = [
+            'Assalamualaikum! I want to order this diecast car.',
+            '',
+            'Product: ' . ($product?->name ?? 'Diecast model'),
+            'Product ID: ' . ($product?->sku ?? '-'),
+            'Price: Rs. ' . number_format($item->offer_price) . ' (Offer: ' . $offer->title . ')',
+        ];
+
+        if ($product) {
+            $lines[] = 'Link: ' . route('products.show', $product->slug);
+
+            $image = $product->primaryImage ?? $product->images->first();
+            if ($image) {
+                $lines[] = 'Photo: ' . $image->url;
+            }
+        }
+
+        return implode("\n", $lines);
+    }
+
+    public static function offerOrderUrl(\App\Models\Offer $offer, \App\Models\OfferItem $item): string
+    {
+        return 'https://wa.me/' . static::number() . '?text=' . urlencode(static::offerOrderMessage($offer, $item));
     }
 
     /**

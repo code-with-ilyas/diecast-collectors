@@ -41,7 +41,15 @@ class HomeController extends Controller
         // Latest products
         $latestProducts = Product::where('status', 'available')
             ->where('stock_quantity', '>', 0)
-            ->with(['primaryImage', 'images', 'category'])
+            ->with(['primaryImage', 'images', 'category', 'brand'])
+            ->latest()
+            ->take(8)
+            ->get();
+
+        // Featured products (home ka Featured section)
+        $featuredProducts = Product::featured()
+            ->where('stock_quantity', '>', 0)
+            ->with(['primaryImage', 'images', 'category', 'brand'])
             ->latest()
             ->take(8)
             ->get();
@@ -119,7 +127,7 @@ class HomeController extends Controller
         $store = Setting::storeInfo();
 
         $about = [
-            'title' => Setting::get('about_title', 'About Faizan Diecasts'),
+            'title' => Setting::get('about_title', 'About ' . Setting::storeName()),
             'text_1' => Setting::get('about_text_1', 'Assalam-o-Alaikum! Main Faizan hoon — ek passionate diecast collector from Pakistan.'),
             'text_2' => Setting::get('about_text_2', 'Main Hot Wheels aur rare diecast models collect karta hoon aur genuine collectors tak pahunchata hoon.'),
             'btn_contact' => Setting::get('about_btn_contact', 'Get in Touch'),
@@ -144,7 +152,7 @@ class HomeController extends Controller
 
         $footer = [
             'description' => Setting::get('footer_description', "Pakistan's trusted destination for premium Hot Wheels and diecast collectibles."),
-            'copyright' => Setting::get('footer_copyright', 'Faizan Diecasts. All rights reserved.'),
+            'copyright' => Setting::get('footer_copyright', Setting::storeName() . '. All rights reserved.'),
             'shop_heading' => Setting::get('footer_shop_heading', 'Shop'),
             'contact_heading' => Setting::get('footer_contact_heading', 'Contact'),
             'link_1' => Setting::get('footer_link_1', 'Categories'),
@@ -153,6 +161,7 @@ class HomeController extends Controller
 
         return view('home', compact(
             'featuredProduct',
+            'featuredProducts',
             'categories',
             'latestProducts',
             'activeOffers',

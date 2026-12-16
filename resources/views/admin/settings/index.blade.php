@@ -143,6 +143,12 @@
                     </h3>
                     <div class="space-y-4">
                         <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Store / Website Name</label>
+                            <input type="text" name="store_name" value="{{ $settings['store_name'] ?? 'Diecast Collectors By Faizan' }}"
+                                class="block w-full px-3 py-2.5 text-sm bg-white/[0.03] border border-white/10 rounded-lg text-white focus:outline-none focus:border-emerald-500/50">
+                            <p class="text-[10px] text-slate-500 mt-1">Header, footer aur page titles mein yahi naam dikhega</p>
+                        </div>
+                        <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">WhatsApp Number</label>
                             <input type="text" name="store_whatsapp" value="{{ $settings['store_whatsapp'] ?? '923491583681' }}"
                                 class="block w-full px-3 py-2.5 text-sm bg-white/[0.03] border border-white/10 rounded-lg text-white focus:outline-none focus:border-emerald-500/50">
@@ -160,6 +166,19 @@
                                     class="block w-full px-3 py-2.5 text-sm bg-white/[0.03] border border-white/10 rounded-lg text-white focus:outline-none focus:border-emerald-500/50">
                             </div>
                         </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Facebook Page Link</label>
+                                <input type="url" name="facebook_url" value="{{ $settings['facebook_url'] ?? '' }}" placeholder="https://facebook.com/yourpage"
+                                    class="block w-full px-3 py-2.5 text-sm bg-white/[0.03] border border-white/10 rounded-lg text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500/50">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Instagram Link</label>
+                                <input type="url" name="instagram_url" value="{{ $settings['instagram_url'] ?? '' }}" placeholder="https://instagram.com/yourpage"
+                                    class="block w-full px-3 py-2.5 text-sm bg-white/[0.03] border border-white/10 rounded-lg text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500/50">
+                            </div>
+                        </div>
+                        <p class="text-[10px] text-slate-500">Social links footer mein tabhi dikhenge jab yahan bhare hon — khali chhorne par kuch nazar nahi aayega</p>
                     </div>
                 </div>
 

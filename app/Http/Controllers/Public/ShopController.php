@@ -79,8 +79,8 @@ class ShopController extends Controller
                   ->whereColumn('discount_price', '<', 'selling_price');
         }
 
-        // ===== IN STOCK ONLY (default ON) =====
-        if ($request->boolean('in_stock', true)) {
+        // ===== IN STOCK ONLY (sirf jab customer khud choose kare — sold-out bhi list mein dikhta hai) =====
+        if ($request->boolean('in_stock')) {
             $query->where('stock_quantity', '>', 0);
         }
 
