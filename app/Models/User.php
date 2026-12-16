@@ -53,6 +53,12 @@ class User extends Authenticatable
             return null;
         }
 
+        // Nayi profile photos public/uploads mein hoti hain (seedha asset URL);
+        // purani Storage wali photos ka URL bhi chalta rahe.
+        if (str_starts_with($this->avatar, 'uploads/')) {
+            return asset($this->avatar);
+        }
+
         return \Illuminate\Support\Facades\Storage::disk('public')->url($this->avatar);
     }
 
