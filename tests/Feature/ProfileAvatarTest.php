@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Services\ImageOptimizer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -32,6 +33,29 @@ class ProfileAvatarTest extends TestCase
 
         // Square crop: 400x400 hona chahiye
         $size = getimagesize(Storage::disk('public')->path($user->avatar));
+        $this->assertSame(400, $size[0]);
+        $this->assertSame(400, $size[1]);
+    }
+
+    public function test_avatar_upload_works_when_get_real_path_fails(): void
+    {
+        // Kuch Windows/Laragon setups par getRealPath() false deta hai;
+        // pehle is se khaali path par "Path must not be empty" error aata tha.
+        Storage::fake('public');
+
+        $fake = UploadedFile::fake()->image('photo.jpg', 600, 600);
+        $file = new class($fake->getPathname(), 'photo.jpg', 'image/jpeg', null, true) extends UploadedFile
+        {
+            public function getRealPath(): string|false
+            {
+                return false;
+            }
+        };
+
+        $path = app(ImageOptimizer::class)->storeAvatar($file);
+
+        Storage::disk('public')->assertExists($path);
+        $size = getimagesize(Storage::disk('public')->path($path));
         $this->assertSame(400, $size[0]);
         $this->assertSame(400, $size[1]);
     }

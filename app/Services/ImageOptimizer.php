@@ -27,7 +27,7 @@ class ImageOptimizer
      */
     public function store(UploadedFile $file, string $directory, bool $withThumbnail = false): array
     {
-        $sourcePath = $file->getRealPath();
+        $sourcePath = $this->sourcePath($file);
         $image = $this->loadImage($sourcePath);
 
         // GD se load na ho to asal file waisay hi store kar do (upload fail na ho)
@@ -62,7 +62,7 @@ class ImageOptimizer
      */
     public function storeAvatar(UploadedFile $file): string
     {
-        $sourcePath = $file->getRealPath();
+        $sourcePath = $this->sourcePath($file);
         $image = $this->loadImage($sourcePath);
 
         // GD se load na ho to asal file waisay hi store kar do
@@ -156,9 +156,21 @@ class ImageOptimizer
         $this->delete($thumbnailPath);
     }
 
+    /**
+     * Uploaded file ka asal path. Kuch Windows/Laragon setups par
+     * getRealPath() false de deta hai — phir pathname use karo, warna
+     * khaali path par PHP 8.4 "Path must not be empty" error deta hai.
+     */
+    private function sourcePath(UploadedFile $file): string
+    {
+        $realPath = $file->getRealPath();
+
+        return $realPath !== false && $realPath !== '' ? $realPath : $file->getPathname();
+    }
+
     private function loadImage(string $path): ?\GdImage
     {
-        if (! is_file($path)) {
+        if ($path === '' || ! is_file($path)) {
             return null;
         }
 
@@ -185,7 +197,7 @@ class ImageOptimizer
             return 'webp';
         }
 
-        $info = @getimagesize($sourcePath);
+        $info = $sourcePath !== '' ? @getimagesize($sourcePath) : false;
 
         return ($info !== false && $info[2] === IMAGETYPE_PNG) ? 'png' : 'jpg';
     }
