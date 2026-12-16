@@ -63,6 +63,27 @@ class ProductImageDisplayTest extends TestCase
         $this->assertSame($image->url, $image->thumbnail_url);
     }
 
+    public function test_image_url_uses_request_host_not_app_url(): void
+    {
+        // Regression: Storage::url() APP_URL wala domain lagata tha. Local
+        // machine par woh domain resolve na ho (maslan diecast-collectors.test
+        // hosts mein na ho) to har photo toot jati thi, jabke site localhost
+        // par khuli hoti thi. URL ab asset() se banta hai — jis address par
+        // site khuli hai, photo bhi usi se aati hai.
+        config(['app.url' => 'http://diecast-collectors.test']);
+
+        $product = Product::factory()->create();
+        $image = ProductImage::create([
+            'product_id' => $product->id,
+            'image_path' => 'products/photo.jpg',
+            'is_primary' => true,
+        ]);
+
+        $this->assertStringEndsWith('/storage/products/photo.jpg', $image->url);
+        $this->assertStringNotContainsString('diecast-collectors.test', $image->url);
+        $this->assertStringNotContainsString('diecast-collectors.test', $image->thumbnail_url);
+    }
+
     public function test_storage_fallback_route_serves_uploaded_photo(): void
     {
         Storage::fake('public');
