@@ -7,13 +7,14 @@
     {{-- Brand --}}
     <div class="flex h-16 items-center border-b border-white/[0.06] px-6">
         <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 group">
-            <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-cyan-400 shadow-lg shadow-violet-500/40">
+            <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-red-600 to-red-500 shadow-lg shadow-red-500/40">
                 <svg class="h-5 w-5 text-white" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99z" />
                 </svg>
             </div>
+            @php $brand = \App\View\Composers\PublicLayoutComposer::brandParts(\App\Models\Setting::storeName()); @endphp
             <div>
-                <div class="text-sm font-bold tracking-tight text-white">FAIZAN<span class="text-violet-400">·</span>DIECASTS</div>
+                <div class="text-sm font-bold tracking-tight text-white">{{ $brand['main'] }}@if($brand['accent']) <span class="text-red-500">{{ $brand['accent'] }}</span>@endif</div>
                 <div class="text-[10px] text-slate-500 uppercase tracking-widest font-semibold">Admin Panel</div>
             </div>
         </a>

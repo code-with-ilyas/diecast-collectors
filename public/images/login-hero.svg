@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#17141f"/>
+      <stop offset="0.55" stop-color="#0b0a10"/>
+      <stop offset="1" stop-color="#1a0d10"/>
+    </linearGradient>
+    <linearGradient id="car" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e11d2e"/>
+      <stop offset="1" stop-color="#8f0f1c"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.62" r="0.55">
+      <stop offset="0" stop-color="#e11d2e" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#e11d2e" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#bg)"/>
+  <rect width="1200" height="900" fill="url(#glow)"/>
+  <g stroke="#ffffff" stroke-opacity="0.05">
+    <path d="M0 150H1200M0 300H1200M0 450H1200M0 600H1200M0 750H1200"/>
+    <path d="M150 0V900M300 0V900M450 0V900M600 0V900M750 0V900M900 0V900M1050 0V900"/>
+  </g>
+  <ellipse cx="600" cy="660" rx="460" ry="46" fill="#000000" opacity="0.55"/>
+  <g>
+    <path d="M150 600 L210 520 L360 505 L470 415 L760 415 L880 505 L1020 530 L1055 600 L1010 625 L905 625 A85 85 0 0 0 735 625 L465 625 A85 85 0 0 0 295 625 L190 625 Z" fill="url(#car)"/>
+    <path d="M495 495 L565 440 L640 440 L640 495 Z" fill="#a8d4f0" opacity="0.9"/>
+    <path d="M660 495 L660 440 L740 440 L815 495 Z" fill="#a8d4f0" opacity="0.9"/>
+    <rect x="1005" y="545" width="45" height="26" rx="6" fill="#f8fafc"/>
+    <rect x="150" y="550" width="26" height="22" rx="5" fill="#fca5a5"/>
+    <circle cx="380" cy="625" r="62" fill="#111318"/>
+    <circle cx="380" cy="625" r="30" fill="#e5e7eb"/>
+    <circle cx="820" cy="625" r="62" fill="#111318"/>
+    <circle cx="820" cy="625" r="30" fill="#e5e7eb"/>
+  </g>
+  <text x="600" y="180" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="64" font-weight="900" fill="#ffffff">FAIZAN <tspan fill="#e11d2e">DIECASTS</tspan></text>
+  <text x="600" y="230" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="26" letter-spacing="6" fill="#cbd5e1">PREMIUM DIECAST · PAKISTAN</text>
+</svg>

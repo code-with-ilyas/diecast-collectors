@@ -144,7 +144,7 @@
                     <div class="space-y-4">
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Store / Website Name</label>
-                            <input type="text" name="store_name" value="{{ $settings['store_name'] ?? 'Diecast Collectors By Faizan' }}"
+                            <input type="text" name="store_name" value="{{ $settings['store_name'] ?? 'Faizan Diecasts' }}"
                                 class="block w-full px-3 py-2.5 text-sm bg-white/[0.03] border border-white/10 rounded-lg text-white focus:outline-none focus:border-emerald-500/50">
                             <p class="text-[10px] text-slate-500 mt-1">Header, footer aur page titles mein yahi naam dikhega</p>
                         </div>
@@ -315,7 +315,7 @@
 
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Copyright Text</label>
-                            <input type="text" name="footer_copyright" value="{{ $settings['footer_copyright'] ?? 'Diecast Collectors By Faizan. All rights reserved.' }}"
+                            <input type="text" name="footer_copyright" value="{{ $settings['footer_copyright'] ?? 'Faizan Diecasts. All rights reserved.' }}"
                                 class="block w-full px-3 py-2.5 text-sm bg-white/[0.03] border border-white/10 rounded-lg text-white focus:outline-none focus:border-slate-500/50">
                         </div>
 
