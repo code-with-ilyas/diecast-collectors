@@ -173,10 +173,10 @@ class ProfileAvatarTest extends TestCase
             ->assertSee('theme-color', false);
     }
 
-    public function test_favicon_files_exist(): void
+    public function test_favicon_svg_and_generator_script_exist(): void
     {
-        foreach (['favicon.svg', 'favicon.ico', 'favicon-32x32.png', 'apple-touch-icon.png'] as $file) {
-            $this->assertFileExists(public_path($file), "{$file} missing hai");
-        }
+        // SVG repo mein hai; PNG/ICO `php scripts/generate-favicon.php` se bante hain
+        $this->assertFileExists(public_path('favicon.svg'));
+        $this->assertFileExists(base_path('scripts/generate-favicon.php'));
     }
 }
