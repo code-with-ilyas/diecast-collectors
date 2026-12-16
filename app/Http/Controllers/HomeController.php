@@ -116,14 +116,10 @@ class HomeController extends Controller
             'sold' => Setting::get('stats_label_sold', 'Sold'),
         ];
 
-        $store = [
-            'whatsapp' => Setting::get('store_whatsapp', '923491583681'),
-            'email' => Setting::get('store_email', 'hello@diecastcollectors.pk'),
-            'phone' => Setting::get('store_phone', '+92 349 1583681'),
-        ];
+        $store = Setting::storeInfo();
 
         $about = [
-            'title' => Setting::get('about_title', 'About Diecast Collectors'),
+            'title' => Setting::get('about_title', 'About Faizan Diecasts'),
             'text_1' => Setting::get('about_text_1', 'Assalam-o-Alaikum! Main Faizan hoon — ek passionate diecast collector from Pakistan.'),
             'text_2' => Setting::get('about_text_2', 'Main Hot Wheels aur rare diecast models collect karta hoon aur genuine collectors tak pahunchata hoon.'),
             'btn_contact' => Setting::get('about_btn_contact', 'Get in Touch'),
@@ -148,7 +144,7 @@ class HomeController extends Controller
 
         $footer = [
             'description' => Setting::get('footer_description', "Pakistan's trusted destination for premium Hot Wheels and diecast collectibles."),
-            'copyright' => Setting::get('footer_copyright', 'Diecast Collectors By Faizan. All rights reserved.'),
+            'copyright' => Setting::get('footer_copyright', 'Faizan Diecasts. All rights reserved.'),
             'shop_heading' => Setting::get('footer_shop_heading', 'Shop'),
             'contact_heading' => Setting::get('footer_contact_heading', 'Contact'),
             'link_1' => Setting::get('footer_link_1', 'Categories'),

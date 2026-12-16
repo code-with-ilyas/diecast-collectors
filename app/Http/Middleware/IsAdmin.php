@@ -20,8 +20,8 @@ class IsAdmin
         $user = Auth::user();
 
         if (!$user->isAdmin()) {
-            Auth::logout();
-            return redirect()->route('login')->with('error', 'You do not have admin access.');
+            // Session khatam kiye baghair home bhej do — admin panel sirf admin ke liye hai
+            return redirect()->route('home')->with('error', 'You do not have admin access.');
         }
 
         return $next($request);

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Post;
+use App\Services\ImageOptimizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -40,7 +41,7 @@ class PostController extends Controller
         return view('admin.posts.create');
     }
 
-    public function store(Request $request)
+    public function store(Request $request, ImageOptimizer $optimizer)
     {
         $validated = $request->validate([
             'title' => 'required|string|max:255',
@@ -71,16 +72,9 @@ class PostController extends Controller
             $validated['published_at'] = now();
         }
 
-        // Upload cover image
+        // Upload cover image — Storage 'public' disk (optimized)
         if ($request->hasFile('cover_image')) {
-            $destinationPath = public_path('storage/posts');
-            if (!file_exists($destinationPath)) {
-                mkdir($destinationPath, 0777, true);
-            }
-            $file = $request->file('cover_image');
-            $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-            $file->move($destinationPath, $filename);
-            $validated['cover_image'] = 'posts/' . $filename;
+            $validated['cover_image'] = $optimizer->store($request->file('cover_image'), 'posts')['path'];
         }
 
         Post::create($validated);
@@ -94,7 +88,7 @@ class PostController extends Controller
         return view('admin.posts.edit', compact('post'));
     }
 
-    public function update(Request $request, Post $post)
+    public function update(Request $request, Post $post, ImageOptimizer $optimizer)
     {
         $validated = $request->validate([
             'title' => 'required|string|max:255',
@@ -127,20 +121,10 @@ class PostController extends Controller
             $validated['published_at'] = now();
         }
 
-        // Upload new cover
+        // Upload new cover — Storage 'public' disk (optimized)
         if ($request->hasFile('cover_image')) {
-            $destinationPath = public_path('storage/posts');
-            if (!file_exists($destinationPath)) {
-                mkdir($destinationPath, 0777, true);
-            }
-            $file = $request->file('cover_image');
-            $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-            $file->move($destinationPath, $filename);
-
-            if ($post->cover_image && file_exists(public_path('storage/' . $post->cover_image))) {
-                unlink(public_path('storage/' . $post->cover_image));
-            }
-            $validated['cover_image'] = 'posts/' . $filename;
+            $optimizer->delete($post->cover_image);
+            $validated['cover_image'] = $optimizer->store($request->file('cover_image'), 'posts')['path'];
         }
 
         $post->update($validated);
@@ -149,11 +133,9 @@ class PostController extends Controller
             ->with('success', '✅ Post updated!');
     }
 
-    public function destroy(Post $post)
+    public function destroy(Post $post, ImageOptimizer $optimizer)
     {
-        if ($post->cover_image && file_exists(public_path('storage/' . $post->cover_image))) {
-            unlink(public_path('storage/' . $post->cover_image));
-        }
+        $optimizer->delete($post->cover_image);
         $post->delete();
 
         return redirect()->route('admin.posts.index')

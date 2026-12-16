@@ -38,10 +38,6 @@ class OfferController extends Controller
 
     private function storeInfo(): array
     {
-        return [
-            'whatsapp' => Setting::get('store_whatsapp', '923491583681'),
-            'email' => Setting::get('store_email', 'hello@diecastcollectors.pk'),
-            'phone' => Setting::get('store_phone', '+92 349 1583681'),
-        ];
+        return Setting::storeInfo();
     }
 }

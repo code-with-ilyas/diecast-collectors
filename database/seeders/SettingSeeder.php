@@ -25,13 +25,20 @@ class SettingSeeder extends Seeder
             ['key' => 'stats_label_sold', 'value' => 'Sold', 'type' => 'string'],
 
             // Store info
-            ['key' => 'store_whatsapp', 'value' => '923000000000', 'type' => 'string'],
+            ['key' => 'store_name', 'value' => 'Faizan Diecasts', 'type' => 'string'],
+            ['key' => 'store_whatsapp', 'value' => '923491583681', 'type' => 'string'],
             ['key' => 'store_email', 'value' => 'hello@diecastcollectors.pk', 'type' => 'string'],
-            ['key' => 'store_phone', 'value' => '+92 300 000 0000', 'type' => 'string'],
+            ['key' => 'store_phone', 'value' => '+92 349 1583681', 'type' => 'string'],
         ];
 
         foreach ($settings as $setting) {
             Setting::firstOrCreate(['key' => $setting['key']], $setting);
         }
+
+        // Purana placeholder number (923000000000) asal number se badal do,
+        // lekin admin ka khud set kiya hua number kabhi overwrite na karo.
+        Setting::where('key', 'store_whatsapp')
+            ->where('value', '923000000000')
+            ->update(['value' => '923491583681']);
     }
 }

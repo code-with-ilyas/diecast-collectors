@@ -1,0 +1,179 @@
+<?php
+
+namespace App\Services;
+
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+
+/**
+ * Image uploads ko mehfooz aur tez banane wali service (P0 Fix 4 + image optimization).
+ *
+ * - Har upload Storage 'public' disk par jata hai (0777 wala purana tareeqa khatam)
+ * - Bari image max 1200px tak resize hoti hai
+ * - Product images ke liye ~400px thumbnail bhi banta hai (cards/lists tez load hon)
+ * - WebP support ho to WebP, warna optimized JPEG/PNG (GD istemal hota hai,
+ *   koi nayi dependency nahi)
+ */
+class ImageOptimizer
+{
+    public const MAX_WIDTH = 1200;
+    public const THUMB_WIDTH = 400;
+
+    /**
+     * Uploaded image ko optimize karke public disk par store karo.
+     *
+     * @return array{path: string, thumbnail_path: string|null}
+     */
+    public function store(UploadedFile $file, string $directory, bool $withThumbnail = false): array
+    {
+        $sourcePath = $file->getRealPath();
+        $image = $this->loadImage($sourcePath);
+
+        // GD se load na ho to asal file waisay hi store kar do (upload fail na ho)
+        if ($image === null) {
+            $path = $file->store($directory, 'public');
+
+            return ['path' => $path, 'thumbnail_path' => null];
+        }
+
+        $baseName = time() . '_' . Str::random(10);
+        $extension = $this->outputExtension($sourcePath);
+
+        $mainPath = $directory . '/' . $baseName . '.' . $extension;
+        $this->saveResized($image, $mainPath, self::MAX_WIDTH, $extension);
+
+        $thumbnailPath = null;
+        if ($withThumbnail) {
+            $thumbnailPath = $directory . '/thumbs/' . $baseName . '.' . $extension;
+            $this->saveResized($image, $thumbnailPath, self::THUMB_WIDTH, $extension);
+        }
+
+        imagedestroy($image);
+
+        return ['path' => $mainPath, 'thumbnail_path' => $thumbnailPath];
+    }
+
+    /**
+     * Disk par maujood image ke liye thumbnail banao (purani images ke liye).
+     * Thumbnail ka path wapas deta hai, na ban sakay to null.
+     */
+    public function makeThumbnail(string $path): ?string
+    {
+        $disk = Storage::disk('public');
+
+        if (! $disk->exists($path)) {
+            return null;
+        }
+
+        $image = $this->loadImage($disk->path($path));
+        if ($image === null) {
+            return null;
+        }
+
+        $directory = trim(dirname($path), '.');
+        $baseName = pathinfo($path, PATHINFO_FILENAME);
+        $extension = $this->outputExtension($disk->path($path));
+        $thumbnailPath = ($directory !== '' ? $directory . '/' : '') . 'thumbs/' . $baseName . '.' . $extension;
+
+        $this->saveResized($image, $thumbnailPath, self::THUMB_WIDTH, $extension);
+        imagedestroy($image);
+
+        return $thumbnailPath;
+    }
+
+    /**
+     * Image delete karo — nayi disk wali bhi aur purani public/storage wali bhi.
+     */
+    public function delete(?string $path): void
+    {
+        if (! $path) {
+            return;
+        }
+
+        Storage::disk('public')->delete($path);
+
+        // Purana tareeqa: file seedha public/storage mein hoti thi.
+        // Symlink ke baad ye path disk wali file hi hai; agar alag real file
+        // maujood ho (legacy) to use bhi hata do.
+        $legacyPath = public_path('storage/' . $path);
+        if (is_file($legacyPath) && ! is_link(public_path('storage'))) {
+            @unlink($legacyPath);
+        }
+    }
+
+    public function deleteProductImage(?string $path, ?string $thumbnailPath): void
+    {
+        $this->delete($path);
+        $this->delete($thumbnailPath);
+    }
+
+    private function loadImage(string $path): ?\GdImage
+    {
+        if (! is_file($path)) {
+            return null;
+        }
+
+        $info = @getimagesize($path);
+        if ($info === false) {
+            return null;
+        }
+
+        $image = match ($info[2]) {
+            IMAGETYPE_JPEG => @imagecreatefromjpeg($path),
+            IMAGETYPE_PNG => @imagecreatefrompng($path),
+            IMAGETYPE_WEBP => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($path) : false,
+            IMAGETYPE_GIF => @imagecreatefromgif($path),
+            default => false,
+        };
+
+        return $image instanceof \GdImage ? $image : null;
+    }
+
+    private function outputExtension(string $sourcePath): string
+    {
+        // WebP sab se halki hai — support ho to wohi
+        if (function_exists('imagewebp')) {
+            return 'webp';
+        }
+
+        $info = @getimagesize($sourcePath);
+
+        return ($info !== false && $info[2] === IMAGETYPE_PNG) ? 'png' : 'jpg';
+    }
+
+    private function saveResized(\GdImage $image, string $targetPath, int $maxWidth, string $extension): void
+    {
+        $width = imagesx($image);
+        $height = imagesy($image);
+
+        if ($width > $maxWidth) {
+            $newHeight = (int) round($height * ($maxWidth / $width));
+            $resized = imagecreatetruecolor($maxWidth, $newHeight);
+
+            // Transparency barqarar rakho (PNG/WebP)
+            imagealphablending($resized, false);
+            imagesavealpha($resized, true);
+            $transparent = imagecolorallocatealpha($resized, 0, 0, 0, 127);
+            imagefilledrectangle($resized, 0, 0, $maxWidth, $newHeight, $transparent);
+
+            imagecopyresampled($resized, $image, 0, 0, 0, 0, $maxWidth, $newHeight, $width, $height);
+        } else {
+            $resized = $image;
+        }
+
+        ob_start();
+        match ($extension) {
+            'webp' => imagewebp($resized, null, 82),
+            'png' => imagepng($resized, null, 6),
+            default => imagejpeg($resized, null, 82),
+        };
+        $contents = ob_get_clean();
+
+        Storage::disk('public')->put($targetPath, $contents);
+
+        if ($resized !== $image) {
+            imagedestroy($resized);
+        }
+    }
+}

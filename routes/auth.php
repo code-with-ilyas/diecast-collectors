@@ -7,15 +7,22 @@ use App\Http\Controllers\Auth\EmailVerificationPromptController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
-use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\VerifyEmailController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
-    Route::get('register', [RegisteredUserController::class, 'create'])
-        ->name('register');
+    // Public registration band hai — customers ko account ki zaroorat nahi,
+    // order WhatsApp se hota hai. Route name 'register' barqarar hai taake
+    // purane links na tooten.
+    Route::get('register', function () {
+        return view('auth.register-closed');
+    })->name('register');
 
-    Route::post('register', [RegisteredUserController::class, 'store']);
+    Route::post('register', function (Request $request) {
+        return redirect()->route('login')
+            ->with('status', 'Registration band hai — order ke liye WhatsApp par rabta karen. Admin login ke liye neeche sign in karen.');
+    });
 
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');
