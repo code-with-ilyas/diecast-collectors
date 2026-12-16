@@ -33,7 +33,8 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Private disk serve nahi hoti; /storage route public disk ke liye hai
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],
@@ -43,6 +44,9 @@ return [
             'root' => storage_path('app/public'),
             'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
             'visibility' => 'public',
+            // Symlink (storage:link) na ho tab bhi Laravel photos serve kar de,
+            // warna saari uploaded images tooti hui (icon) dikhti hain
+            'serve' => true,
             'throw' => false,
             'report' => false,
         ],

@@ -13,7 +13,7 @@ class ShopController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Product::with(['primaryImage', 'category', 'brand'])
+        $query = Product::with(['primaryImage', 'images', 'category', 'brand'])
             ->whereIn('status', ['available', 'sold']);
 
         // ===== SEARCH =====

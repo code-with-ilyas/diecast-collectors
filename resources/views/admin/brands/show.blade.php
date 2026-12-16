@@ -31,8 +31,8 @@
             @foreach($products as $product)
             <div class="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
                 <div class="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-white/[0.04]">
-                    @if($product->primaryImage)
-                        <img src="{{ $product->primaryImage->thumbnail_url }}" alt="{{ $product->name }}" class="h-full w-full object-cover">
+                    @if($product->display_image)
+                        <img src="{{ $product->display_image->thumbnail_url }}" alt="{{ $product->name }}" class="h-full w-full object-cover">
                     @endif
                 </div>
                 <div class="min-w-0 flex-1">

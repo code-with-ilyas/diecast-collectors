@@ -56,7 +56,7 @@
                     @php
                         $heroImage = !empty($hero['image'])
                             ? asset('storage/' . $hero['image'])
-                            : ($featuredProduct?->primaryImage?->url);
+                            : ($featuredProduct?->display_image?->url);
                         $displayName = !empty($hero['featured_name']) ? $hero['featured_name'] : ($featuredProduct->name ?? 'New Collection');
                         $displayPrice = !empty($hero['featured_price']) ? $hero['featured_price'] : ($featuredProduct ? 'Rs ' . number_format($featuredProduct->final_price) : null);
                     @endphp
@@ -194,8 +194,8 @@
                             <a href="{{ route('offers.show', $offer->slug) }}" class="absolute inset-0 z-[1]" aria-label="{{ $product->name }}"></a>
 
                             <div class="relative aspect-[4/3] overflow-hidden bg-neutral-100">
-                                @if($product->primaryImage)
-                                    <img src="{{ $product->primaryImage->thumbnail_url }}" alt="{{ $product->name }}" loading="lazy" class="h-full w-full object-cover transition duration-300 group-hover:scale-105">
+                                @if($product->display_image)
+                                    <img src="{{ $product->display_image->thumbnail_url }}" alt="{{ $product->name }}" loading="lazy" class="h-full w-full object-cover transition duration-300 group-hover:scale-105">
                                 @else
                                     <div class="flex h-full w-full items-center justify-center">
                                         <svg class="h-14 w-14 text-neutral-300" fill="currentColor" viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99z"/></svg>
@@ -251,8 +251,8 @@
                     @if($product)
                         <div class="overflow-hidden rounded-2xl border border-neutral-200 bg-white">
                             <div class="relative aspect-[4/3] overflow-hidden bg-neutral-100">
-                                @if($product->primaryImage)
-                                    <img src="{{ $product->primaryImage->thumbnail_url }}" alt="{{ $product->name }}" loading="lazy" class="h-full w-full object-cover grayscale-[40%]">
+                                @if($product->display_image)
+                                    <img src="{{ $product->display_image->thumbnail_url }}" alt="{{ $product->name }}" loading="lazy" class="h-full w-full object-cover grayscale-[40%]">
                                 @else
                                     <div class="flex h-full w-full items-center justify-center">
                                         <svg class="h-14 w-14 text-neutral-300" fill="currentColor" viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99z"/></svg>

@@ -41,7 +41,7 @@ class WhatsApp
         $lines[] = 'Price: Rs. ' . number_format($product->final_price);
         $lines[] = 'Link: ' . route('products.show', $product->slug);
 
-        $image = $product->primaryImage ?? $product->images->first();
+        $image = $product->display_image;
         if ($image) {
             $lines[] = 'Photo: ' . $image->url;
         }
@@ -67,7 +67,7 @@ class WhatsApp
         if ($product) {
             $lines[] = 'Link: ' . route('products.show', $product->slug);
 
-            $image = $product->primaryImage ?? $product->images->first();
+            $image = $product->display_image;
             if ($image) {
                 $lines[] = 'Photo: ' . $image->url;
             }

@@ -7,8 +7,8 @@
 @section('og_description', Str::limit($product->description ?? '', 160))
 
 @section('og_extra')
-    @if($product->primaryImage)
-        <meta property="og:image" content="{{ $product->primaryImage->url }}">
+    @if($product->display_image)
+        <meta property="og:image" content="{{ $product->display_image->url }}">
     @endif
     <meta property="og:url" content="{{ route('products.show', $product->slug) }}">
     <meta property="product:price:amount" content="{{ $product->final_price }}">
@@ -19,7 +19,7 @@
 @section('content')
 
     @php
-        $primaryImage = $product->primaryImage ?? $product->images->first();
+        $primaryImage = $product->display_image;
         $available = $product->is_available;
         $conditionDetail = [
             'new' => 'New',
