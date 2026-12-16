@@ -32,9 +32,7 @@ class ImageOptimizer
 
         // GD se load na ho to asal file waisay hi store kar do (upload fail na ho)
         if ($image === null) {
-            $path = $file->store($directory, 'public');
-
-            return ['path' => $path, 'thumbnail_path' => null];
+            return ['path' => $this->storeOriginal($file, $directory), 'thumbnail_path' => null];
         }
 
         $baseName = time() . '_' . Str::random(10);
@@ -67,7 +65,7 @@ class ImageOptimizer
 
         // GD se load na ho to asal file waisay hi store kar do
         if ($image === null) {
-            return $file->store('avatars', 'public');
+            return $this->storeOriginal($file, 'avatars');
         }
 
         $extension = $this->outputExtension($sourcePath);
@@ -161,6 +159,26 @@ class ImageOptimizer
      * getRealPath() false de deta hai — phir pathname use karo, warna
      * khaali path par PHP 8.4 "Path must not be empty" error deta hai.
      */
+    /**
+     * Save the uploaded file as-is without going through UploadedFile::store(),
+     * which can hit an empty getRealPath() on some Windows setups and crash
+     * with "Path must not be empty".
+     */
+    private function storeOriginal(UploadedFile $file, string $directory): string
+    {
+        $extension = strtolower($file->getClientOriginalExtension() ?: ($file->guessExtension() ?: 'jpg'));
+        $path = $directory.'/'.time().'_'.Str::random(10).'.'.$extension;
+
+        $sourcePath = $this->sourcePath($file);
+        $contents = ($sourcePath !== '' && is_file($sourcePath))
+            ? (string) file_get_contents($sourcePath)
+            : $file->getContent();
+
+        Storage::disk('public')->put($path, $contents);
+
+        return $path;
+    }
+
     private function sourcePath(UploadedFile $file): string
     {
         $realPath = $file->getRealPath();
@@ -183,6 +201,7 @@ class ImageOptimizer
             IMAGETYPE_JPEG => @imagecreatefromjpeg($path),
             IMAGETYPE_PNG => @imagecreatefrompng($path),
             IMAGETYPE_WEBP => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($path) : false,
+            IMAGETYPE_BMP => function_exists('imagecreatefrombmp') ? @imagecreatefrombmp($path) : false,
             IMAGETYPE_GIF => @imagecreatefromgif($path),
             default => false,
         };

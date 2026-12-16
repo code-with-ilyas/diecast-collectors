@@ -47,7 +47,12 @@ class ProfileController extends Controller
     public function updateAvatar(Request $request, ImageOptimizer $optimizer): RedirectResponse
     {
         $request->validate([
-            'avatar' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+            'avatar' => ['required', 'image', 'mimes:jpg,jpeg,png,webp,bmp,gif', 'max:10240'],
+        ], [
+            'avatar.required' => 'Pehle photo chunen, phir Photo Save Karen dabayen.',
+            'avatar.image' => 'Ye file photo nahi hai. JPG, PNG ya WebP photo chunen.',
+            'avatar.mimes' => 'Sirf JPG, PNG, WebP, BMP ya GIF photo lag sakti hai. Agar photo HEIC hai to pehle use JPG mein badal lein.',
+            'avatar.max' => 'Photo 10MB se bari hai. Is se chhoti photo chunen.',
         ]);
 
         $user = $request->user();
