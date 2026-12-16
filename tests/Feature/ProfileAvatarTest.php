@@ -13,9 +13,18 @@ class ProfileAvatarTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function tearDown(): void
+    {
+        // Tests public/uploads/avatars mein asal files banate hain — saaf kar do
+        foreach (glob(public_path('uploads/avatars/*')) ?: [] as $file) {
+            @unlink($file);
+        }
+
+        parent::tearDown();
+    }
+
     public function test_user_can_upload_avatar_and_file_is_saved(): void
     {
-        Storage::fake('public');
         $user = User::factory()->create();
 
         $response = $this->actingAs($user)->post('/profile/avatar', [
@@ -28,11 +37,13 @@ class ProfileAvatarTest extends TestCase
 
         $user->refresh();
         $this->assertNotNull($user->avatar);
-        Storage::disk('public')->assertExists($user->avatar);
+        $this->assertStringStartsWith('uploads/avatars/', $user->avatar);
+        $this->assertFileExists(public_path($user->avatar));
         $this->assertNotNull($user->avatar_url);
+        $this->assertStringContainsString('/uploads/avatars/', $user->avatar_url);
 
         // Square crop: 400x400 hona chahiye
-        $size = getimagesize(Storage::disk('public')->path($user->avatar));
+        $size = getimagesize(public_path($user->avatar));
         $this->assertSame(400, $size[0]);
         $this->assertSame(400, $size[1]);
     }
@@ -41,8 +52,6 @@ class ProfileAvatarTest extends TestCase
     {
         // Kuch Windows/Laragon setups par getRealPath() false deta hai;
         // pehle is se khaali path par "Path must not be empty" error aata tha.
-        Storage::fake('public');
-
         $fake = UploadedFile::fake()->image('photo.jpg', 600, 600);
         $file = new class($fake->getPathname(), 'photo.jpg', 'image/jpeg', null, true) extends UploadedFile
         {
@@ -54,15 +63,14 @@ class ProfileAvatarTest extends TestCase
 
         $path = app(ImageOptimizer::class)->storeAvatar($file);
 
-        Storage::disk('public')->assertExists($path);
-        $size = getimagesize(Storage::disk('public')->path($path));
+        $this->assertFileExists(public_path($path));
+        $size = getimagesize(public_path($path));
         $this->assertSame(400, $size[0]);
         $this->assertSame(400, $size[1]);
     }
 
     public function test_replacing_avatar_deletes_old_file(): void
     {
-        Storage::fake('public');
         $user = User::factory()->create();
 
         $this->actingAs($user)->post('/profile/avatar', [
@@ -76,13 +84,12 @@ class ProfileAvatarTest extends TestCase
 
         $user->refresh();
         $this->assertNotSame($oldPath, $user->avatar);
-        Storage::disk('public')->assertMissing($oldPath);
-        Storage::disk('public')->assertExists($user->avatar);
+        $this->assertFileDoesNotExist(public_path($oldPath));
+        $this->assertFileExists(public_path($user->avatar));
     }
 
     public function test_invalid_file_is_rejected(): void
     {
-        Storage::fake('public');
         $user = User::factory()->create();
 
         $response = $this->actingAs($user)->from('/profile')->post('/profile/avatar', [
@@ -95,7 +102,6 @@ class ProfileAvatarTest extends TestCase
 
     public function test_oversized_image_is_rejected(): void
     {
-        Storage::fake('public');
         $user = User::factory()->create();
 
         $response = $this->actingAs($user)->from('/profile')->post('/profile/avatar', [
@@ -110,7 +116,6 @@ class ProfileAvatarTest extends TestCase
     {
         // Regression: limit 2MB thi, mobile ki aam photo (3-6MB) reject ho
         // jati thi aur profile photo kabhi save nahi hoti thi.
-        Storage::fake('public');
         $user = User::factory()->create();
 
         $response = $this->actingAs($user)->post('/profile/avatar', [
@@ -122,7 +127,7 @@ class ProfileAvatarTest extends TestCase
 
         $user->refresh();
         $this->assertNotNull($user->avatar);
-        Storage::disk('public')->assertExists($user->avatar);
+        $this->assertFileExists(public_path($user->avatar));
     }
 
     public function test_avatar_validation_message_is_clear(): void
@@ -140,7 +145,6 @@ class ProfileAvatarTest extends TestCase
 
     public function test_user_can_remove_avatar(): void
     {
-        Storage::fake('public');
         $user = User::factory()->create();
 
         $this->actingAs($user)->post('/profile/avatar', [
@@ -156,12 +160,11 @@ class ProfileAvatarTest extends TestCase
 
         $this->assertNull($user->refresh()->avatar);
         $this->assertNull($user->avatar_url);
-        Storage::disk('public')->assertMissing($path);
+        $this->assertFileDoesNotExist(public_path($path));
     }
 
     public function test_profile_page_shows_avatar_and_header_card(): void
     {
-        Storage::fake('public');
         $user = User::factory()->create(['name' => 'Faizan Niaz']);
 
         $this->actingAs($user)->post('/profile/avatar', [

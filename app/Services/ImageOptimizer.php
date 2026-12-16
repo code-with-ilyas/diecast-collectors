@@ -56,7 +56,11 @@ class ImageOptimizer
      * Profile photo (avatar) store karo: beech se square crop karke
      * 400x400 resize. Circle avatar mein har photo saaf dikhti hai.
      *
-     * @return string Stored path (public disk ke andar)
+     * Photo seedha public/uploads/avatars mein jati hai (SuperMart wala
+     * tareeqa) — storage link par inhesaar nahi, browser ko file seedhi
+     * milti hai.
+     *
+     * @return string Stored path (public folder ke andar, maslan uploads/avatars/x.webp)
      */
     public function storeAvatar(UploadedFile $file): string
     {
@@ -65,11 +69,11 @@ class ImageOptimizer
 
         // GD se load na ho to asal file waisay hi store kar do
         if ($image === null) {
-            return $this->storeOriginal($file, 'avatars');
+            return $this->storeOriginalToPublic($file, 'uploads/avatars');
         }
 
         $extension = $this->outputExtension($sourcePath);
-        $path = 'avatars/' . time() . '_' . Str::random(10) . '.' . $extension;
+        $path = 'uploads/avatars/' . time() . '_' . Str::random(10) . '.' . $extension;
 
         $width = imagesx($image);
         $height = imagesy($image);
@@ -92,7 +96,7 @@ class ImageOptimizer
         };
         $contents = ob_get_clean();
 
-        Storage::disk('public')->put($path, $contents);
+        $this->writeToPublic($path, (string) $contents);
 
         imagedestroy($square);
         imagedestroy($image);
@@ -137,6 +141,16 @@ class ImageOptimizer
             return;
         }
 
+        // Naya tareeqa: profile photo public/uploads mein hoti hai
+        if (str_starts_with($path, 'uploads/')) {
+            $publicFile = public_path($path);
+            if (is_file($publicFile)) {
+                @unlink($publicFile);
+            }
+
+            return;
+        }
+
         Storage::disk('public')->delete($path);
 
         // Purana tareeqa: file seedha public/storage mein hoti thi.
@@ -177,6 +191,36 @@ class ImageOptimizer
         Storage::disk('public')->put($path, $contents);
 
         return $path;
+    }
+
+    /**
+     * Uploaded file ko waisay hi public folder mein save karo (avatar fallback).
+     */
+    private function storeOriginalToPublic(UploadedFile $file, string $directory): string
+    {
+        $extension = strtolower($file->getClientOriginalExtension() ?: ($file->guessExtension() ?: 'jpg'));
+        $path = $directory.'/'.time().'_'.Str::random(10).'.'.$extension;
+
+        $sourcePath = $this->sourcePath($file);
+        $contents = ($sourcePath !== '' && is_file($sourcePath))
+            ? (string) file_get_contents($sourcePath)
+            : $file->getContent();
+
+        $this->writeToPublic($path, $contents);
+
+        return $path;
+    }
+
+    private function writeToPublic(string $path, string $contents): void
+    {
+        $fullPath = public_path($path);
+        $directory = dirname($fullPath);
+
+        if (! is_dir($directory)) {
+            mkdir($directory, 0775, true);
+        }
+
+        file_put_contents($fullPath, $contents);
     }
 
     private function sourcePath(UploadedFile $file): string
