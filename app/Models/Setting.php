@@ -77,14 +77,49 @@ class Setting extends Model
     }
 
     /**
+     * Website/brand ka naam — settings se aata hai (admin panel se badla ja sakta hai).
+     */
+    public const DEFAULT_STORE_NAME = 'Diecast Collectors By Faizan';
+
+    public static function storeName(): string
+    {
+        $name = trim((string) static::get('store_name', self::DEFAULT_STORE_NAME));
+
+        return $name !== '' ? $name : self::DEFAULT_STORE_NAME;
+    }
+
+    /**
+     * Social links — sirf wohi milenge jo admin ne settings mein diye hon.
+     * Khali link footer mein nazar nahi aayega (toota link nahi banta).
+     */
+    public static function socialLinks(): array
+    {
+        $links = [];
+
+        $facebook = trim((string) static::get('facebook_url', ''));
+        if ($facebook !== '') {
+            $links['facebook'] = $facebook;
+        }
+
+        $instagram = trim((string) static::get('instagram_url', ''));
+        if ($instagram !== '') {
+            $links['instagram'] = $instagram;
+        }
+
+        return $links;
+    }
+
+    /**
      * Store info ek jagah se — controllers/views yahi istemal karen.
      */
     public static function storeInfo(): array
     {
         return [
+            'name' => static::storeName(),
             'whatsapp' => static::whatsapp(),
             'email' => static::get('store_email', 'hello@diecastcollectors.pk'),
             'phone' => static::get('store_phone', '+92 349 1583681'),
+            'social' => static::socialLinks(),
         ];
     }
 }

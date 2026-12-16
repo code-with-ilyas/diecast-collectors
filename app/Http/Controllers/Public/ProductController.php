@@ -34,6 +34,16 @@ class ProductController extends Controller
             ->where('status', 'available')
             ->where('stock_quantity', '>', 0)
             ->with(['primaryImage', 'brand'])
+            ->latest()
+            ->take(4)
+            ->get();
+
+        // Recently added (is product ke ilawa sab se naye available models)
+        $recentProducts = Product::where('id', '!=', $product->id)
+            ->where('status', 'available')
+            ->where('stock_quantity', '>', 0)
+            ->with(['primaryImage', 'brand'])
+            ->latest()
             ->take(4)
             ->get();
 
@@ -47,6 +57,7 @@ class ProductController extends Controller
         return view('public.product-detail', compact(
             'product',
             'relatedProducts',
+            'recentProducts',
             'whatsappMessage',
             'whatsappOrderUrl',
             'store',

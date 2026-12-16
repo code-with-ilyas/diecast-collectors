@@ -17,6 +17,15 @@ class SettingController extends Controller
 
     public function update(Request $request, ImageOptimizer $optimizer)
     {
+        // Social links — khali chalenge, lekin bhare hon to durust URL hona chahiye
+        $request->validate([
+            'facebook_url' => 'nullable|url|max:255',
+            'instagram_url' => 'nullable|url|max:255',
+        ], [
+            'facebook_url.url' => 'Facebook link durust URL nahi hai. Masalan: https://facebook.com/yourpage',
+            'instagram_url.url' => 'Instagram link durust URL nahi hai. Masalan: https://instagram.com/yourpage',
+        ]);
+
         // WhatsApp number validate + normalize (0349... ya 92349... dono chalenge)
         if ($request->filled('store_whatsapp')) {
             $normalized = Setting::normalizeWhatsapp($request->input('store_whatsapp'));
@@ -49,9 +58,14 @@ class SettingController extends Controller
             'stats_label_sold',
 
             // Store info
+            'store_name',
             'store_whatsapp',
             'store_email',
             'store_phone',
+
+            // Social links (footer mein tabhi dikhte hain jab set hon)
+            'facebook_url',
+            'instagram_url',
 
             // About Us
             'about_title',
