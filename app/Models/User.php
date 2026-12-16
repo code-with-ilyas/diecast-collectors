@@ -40,5 +40,38 @@ class User extends Authenticatable
         return $this->is_admin === true;
     }
 
-    
+    /**
+     * Profile photo ka public URL. Photo na ho to null —
+     * views mein initials wala circle fallback istemal hota hai.
+     *
+     * NOTE: 'avatar' fillable mein nahi hai; ye sirf
+     * ProfileController ke avatar upload flow se set hota hai.
+     */
+    public function getAvatarUrlAttribute(): ?string
+    {
+        if (! $this->avatar) {
+            return null;
+        }
+
+        return \Illuminate\Support\Facades\Storage::disk('public')->url($this->avatar);
+    }
+
+    /**
+     * Naam ke initials (masalan "Faizan Niaz" -> "FN").
+     * Avatar na ho to circle mein ye dikhte hain.
+     */
+    public function getInitialsAttribute(): string
+    {
+        $parts = array_filter(explode(' ', trim((string) $this->name)));
+
+        if (empty($parts)) {
+            return '?';
+        }
+
+        $first = mb_strtoupper(mb_substr(reset($parts), 0, 1));
+        $last = count($parts) > 1 ? mb_strtoupper(mb_substr(end($parts), 0, 1)) : '';
+
+        return $first . $last;
+    }
+
 }

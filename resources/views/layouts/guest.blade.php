@@ -8,6 +8,8 @@
 
     <title>{{ \App\Models\Setting::storeName() }}</title>
 
+    @include('layouts.partials.favicon')
+
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>

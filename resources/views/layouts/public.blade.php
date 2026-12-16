@@ -15,6 +15,8 @@
     <meta property="og:description" content="@yield('og_description', 'New aur second-hand diecast cars — asal photos, saaf condition, WhatsApp par order.')">@yield('og_extra')
     <meta name="twitter:card" content="summary_large_image">
 
+    @include('layouts.partials.favicon')
+
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')

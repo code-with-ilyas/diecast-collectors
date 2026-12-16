@@ -7,6 +7,8 @@
 
     <title>{{ \App\Models\Setting::storeName() }}</title>
 
+    @include('layouts.partials.favicon')
+
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -55,9 +57,7 @@
                             id="userDropdownBtn"
                             class="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-2 py-1.5 hover:border-violet-500/40 hover:bg-white/[0.05] transition"
                         >
-                            <div class="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-cyan-400 text-xs font-bold text-white shadow-lg shadow-violet-500/30">
-                                {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-                            </div>
+                            <x-user-avatar :user="Auth::user()" size="h-8 w-8 text-xs" />
                             <div class="hidden sm:block text-left">
                                 <div class="text-xs font-bold text-white leading-tight">{{ Auth::user()->name }}</div>
                                 <div class="text-[10px] text-slate-500 leading-tight">{{ Str::limit(Auth::user()->email, 18) }}</div>
@@ -72,9 +72,7 @@
                             {{-- User info header --}}
                             <div class="border-b border-white/[0.06] p-4">
                                 <div class="flex items-center gap-3">
-                                    <div class="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-cyan-400 text-sm font-bold text-white shadow-lg shadow-violet-500/30">
-                                        {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-                                    </div>
+                                    <x-user-avatar :user="Auth::user()" size="h-11 w-11 text-sm" />
                                     <div class="flex-1 min-w-0">
                                         <div class="text-sm font-bold text-white truncate">{{ Auth::user()->name }}</div>
                                         <div class="text-[11px] text-slate-500 truncate">{{ Auth::user()->email }}</div>
