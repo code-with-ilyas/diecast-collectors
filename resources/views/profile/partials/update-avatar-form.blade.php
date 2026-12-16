@@ -12,7 +12,7 @@
     }">
     <header>
         <h2 class="text-base font-bold text-white">Profile Photo</h2>
-        <p class="mt-1 text-sm text-slate-400">Apni photo lagayen — ye admin panel ke header aur sidebar mein dikhegi. JPG, PNG ya WebP, zyada se zyada 2MB.</p>
+        <p class="mt-1 text-sm text-slate-400">Apni photo lagayen — ye admin panel ke header aur sidebar mein dikhegi. JPG, PNG ya WebP, zyada se zyada 10MB.</p>
     </header>
 
     <div class="mt-6 flex flex-col gap-5 sm:flex-row sm:items-center">
