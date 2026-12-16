@@ -156,6 +156,19 @@ class ProfileAvatarTest extends TestCase
         $this->assertNull($user->avatar_url);
     }
 
+    public function test_avatar_save_button_is_not_disabled_by_preview(): void
+    {
+        // Regression: save button preview (JS) par disabled tha; JS na chale
+        // to photo kabhi save nahi hoti thi. Button hamesha enabled hona chahiye.
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->get('/profile');
+
+        $response->assertOk()
+            ->assertSee('Photo Save Karen')
+            ->assertDontSee('x-bind:disabled="!preview"', false);
+    }
+
     public function test_guest_cannot_upload_avatar(): void
     {
         Storage::fake('public');

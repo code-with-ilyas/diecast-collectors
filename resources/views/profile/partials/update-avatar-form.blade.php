@@ -44,8 +44,11 @@
 
                 <span x-show="fileName" x-cloak x-text="fileName" class="max-w-full truncate text-xs text-slate-400"></span>
 
-                <button type="submit" x-bind:disabled="!preview"
-                        class="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-red-600/25 transition hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none">
+                {{-- Button hamesha enabled rakho: preview sirf dikhawa hai, photo
+                     save hona JS par munhasir nahi hona chahiye. Photo na chuni ho
+                     to server saaf error de deta hai. --}}
+                <button type="submit"
+                        class="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-red-600/25 transition hover:bg-red-500">
                     Photo Save Karen
                 </button>
             </form>
