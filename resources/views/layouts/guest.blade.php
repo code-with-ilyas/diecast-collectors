@@ -54,8 +54,8 @@
             <div class="relative hidden lg:block overflow-hidden bg-gradient-to-br from-red-900/40 via-[#0f0d14] to-neutral-900/60">
                 @php
                     // Login par dukaan ki asal featured car ki photo; na ho to local branded image
-                    $heroProduct = \App\Models\Product::featured()->with('primaryImage')->latest()->first();
-                    $heroImage = $heroProduct?->primaryImage?->url ?? asset('images/login-hero.svg');
+                    $heroProduct = \App\Models\Product::featured()->with(['primaryImage', 'images'])->latest()->first();
+                    $heroImage = $heroProduct?->display_image?->url ?? asset('images/login-hero.svg');
                 @endphp
                 <img
                     src="{{ $heroImage }}"

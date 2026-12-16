@@ -1,7 +1,7 @@
 @props(['product'])
 
 @php
-    $image = $product->primaryImage ?? $product->images->first();
+    $image = $product->display_image;
     $available = $product->is_available;
 @endphp
 

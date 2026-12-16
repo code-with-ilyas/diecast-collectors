@@ -12,7 +12,7 @@ class OfferController extends Controller
     {
         $offers = Offer::active()
             ->with(['items' => fn($q) => $q->where('is_sold', false)
-                ->with(['product.primaryImage', 'product.category'])
+                ->with(['product.primaryImage', 'product.images', 'product.category'])
                 ->orderBy('sort_order')])
             ->ordered()
             ->get()
@@ -28,7 +28,7 @@ class OfferController extends Controller
         if (!$offer->is_live) abort(404);
 
         $offer->load(['items' => fn($q) => $q->where('is_sold', false)
-            ->with(['product.primaryImage', 'product.category'])
+            ->with(['product.primaryImage', 'product.images', 'product.category'])
             ->orderBy('sort_order')]);
 
         $store = $this->storeInfo();

@@ -17,7 +17,7 @@ class ProductController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Product::with(['category', 'brand', 'primaryImage'])->withCount('images');
+        $query = Product::with(['category', 'brand', 'primaryImage', 'images'])->withCount('images');
 
         if ($request->filled('search')) {
             $search = $request->search;
@@ -184,6 +184,12 @@ class ProductController extends Controller
                     $optimizer->deleteProductImage($img->image_path, $img->thumbnail_path);
                     $img->delete();
                 }
+            }
+
+            // Primary image delete ho gayi ho to pehli bachi hui image ko primary banao,
+            // warna website par photo ki jagah khaali icon dikhta hai
+            if (! $product->images()->where('is_primary', true)->exists()) {
+                $product->images()->orderBy('sort_order')->orderBy('id')->first()?->update(['is_primary' => true]);
             }
 
             // ✅ Set primary image (radio button se)

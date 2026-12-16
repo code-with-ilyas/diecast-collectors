@@ -44,7 +44,7 @@ class OfferController extends Controller
 
     public function create()
     {
-        $products = Product::with(['primaryImage', 'category'])
+        $products = Product::with(['primaryImage', 'images', 'category'])
             ->where('status', 'available')
             ->where('stock_quantity', '>', 0)
             ->orderBy('name')
@@ -109,9 +109,9 @@ class OfferController extends Controller
 
     public function edit(Offer $offer)
     {
-        $offer->load(['items.product.primaryImage']);
+        $offer->load(['items.product.primaryImage', 'items.product.images']);
 
-        $products = Product::with(['primaryImage', 'category'])
+        $products = Product::with(['primaryImage', 'images', 'category'])
             ->where('status', 'available')
             ->where('stock_quantity', '>', 0)
             ->orderBy('name')

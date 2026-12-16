@@ -55,7 +55,7 @@ class BrandController extends Controller
     public function show(Brand $brand)
     {
         $brand->loadCount('products');
-        $products = $brand->products()->with('primaryImage')->latest()->paginate(10);
+        $products = $brand->products()->with(['primaryImage', 'images'])->latest()->paginate(10);
 
         return view('admin.brands.show', compact('brand', 'products'));
     }

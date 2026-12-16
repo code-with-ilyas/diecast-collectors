@@ -40,10 +40,10 @@ class ProductImage extends Model
         return Storage::disk('public')->url($this->image_path);
     }
 
-    // Accessor — thumbnail URL (cards/lists ke liye; thumbnail na ho to asal image)
+    // Accessor — thumbnail URL (cards/lists ke liye; thumbnail file na ho to asal image)
     public function getThumbnailUrlAttribute(): string
     {
-        if ($this->thumbnail_path) {
+        if ($this->thumbnail_path && Storage::disk('public')->exists($this->thumbnail_path)) {
             return Storage::disk('public')->url($this->thumbnail_path);
         }
 

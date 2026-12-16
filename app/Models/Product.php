@@ -105,6 +105,15 @@ class Product extends Model
         return $this->hasOne(ProductImage::class)->where('is_primary', true);
     }
 
+    /**
+     * Dikhane ke liye image: primary image, warna pehli image.
+     * Primary set na ho tab bhi asal photo dikhti hai, khaali icon nahi.
+     */
+    public function getDisplayImageAttribute(): ?ProductImage
+    {
+        return $this->primaryImage ?? $this->images->first();
+    }
+
     public function saleItems(): HasMany
     {
         return $this->hasMany(SaleItem::class);

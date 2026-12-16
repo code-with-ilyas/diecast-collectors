@@ -94,7 +94,7 @@ class DashboardController extends Controller
 
         // ===== Top 5 Selling Products =====
         $topProducts = SaleItem::select('product_id', DB::raw('SUM(quantity) as total_sold'), DB::raw('SUM(total) as revenue'))
-            ->with('product.primaryImage')
+            ->with(['product.primaryImage', 'product.images'])
             ->whereNotNull('product_id')
             ->groupBy('product_id')
             ->orderByDesc('total_sold')
@@ -120,7 +120,7 @@ class DashboardController extends Controller
         $lowStockProducts = Product::where('status', 'available')
             ->where('stock_quantity', '<=', 3)
             ->where('stock_quantity', '>', 0)
-            ->with(['primaryImage', 'category'])
+            ->with(['primaryImage', 'images', 'category'])
             ->orderBy('stock_quantity')
             ->take(5)
             ->get();

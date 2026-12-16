@@ -33,7 +33,7 @@ class ProductController extends Controller
             ->where('id', '!=', $product->id)
             ->where('status', 'available')
             ->where('stock_quantity', '>', 0)
-            ->with(['primaryImage', 'brand'])
+            ->with(['primaryImage', 'images', 'brand'])
             ->latest()
             ->take(4)
             ->get();
@@ -42,7 +42,7 @@ class ProductController extends Controller
         $recentProducts = Product::where('id', '!=', $product->id)
             ->where('status', 'available')
             ->where('stock_quantity', '>', 0)
-            ->with(['primaryImage', 'brand'])
+            ->with(['primaryImage', 'images', 'brand'])
             ->latest()
             ->take(4)
             ->get();
