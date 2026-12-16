@@ -52,9 +52,10 @@ class PublicFrontendTest extends TestCase
         $response = $this->get(route('home'));
 
         $response->assertOk();
-        // Brand naam settings default se (two-tone header: DIECAST COLLECTORS + BY FAIZAN)
-        $response->assertSee('DIECAST COLLECTORS');
-        $response->assertSee('BY FAIZAN');
+        // Brand naam settings default se: Faizan Diecasts (two-tone header: FAIZAN + DIECASTS)
+        $response->assertSee('FAIZAN');
+        $response->assertSee('DIECASTS');
+        $response->assertSee('Faizan Diecasts — Diecast Cars Pakistan', false);
         // Floating WhatsApp button har page par
         $response->assertSee('https://wa.me/923491583681', false);
         // Home sections
@@ -210,7 +211,7 @@ class PublicFrontendTest extends TestCase
 
         $this->actingAs($admin)
             ->put(route('admin.settings.update'), [
-                'store_name' => 'Diecast Collectors By Faizan',
+                'store_name' => 'Faizan Diecasts',
                 'facebook_url' => 'https://facebook.com/faizandiecasts',
                 'instagram_url' => 'https://instagram.com/faizandiecasts',
             ])
@@ -218,7 +219,7 @@ class PublicFrontendTest extends TestCase
 
         $this->assertSame('https://facebook.com/faizandiecasts', Setting::get('facebook_url'));
         $this->assertSame('https://instagram.com/faizandiecasts', Setting::get('instagram_url'));
-        $this->assertSame('Diecast Collectors By Faizan', Setting::storeName());
+        $this->assertSame('Faizan Diecasts', Setting::storeName());
     }
 
     public function test_admin_social_links_must_be_valid_urls(): void

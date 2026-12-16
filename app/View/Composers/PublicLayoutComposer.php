@@ -33,7 +33,7 @@ class PublicLayoutComposer
 
     /**
      * Header ke two-tone naam ke hisse: laal hissa naam ke aakhir se.
-     * "Diecast Collectors By Faizan" → ["DIECAST COLLECTORS", "BY FAIZAN"]
+     * "Faizan Diecasts" → ["FAIZAN", "DIECASTS"]
      * ("By" aaye to wahan se split; warna aakhri lafz laal)
      */
     public static function brandParts(string $name): array

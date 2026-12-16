@@ -79,7 +79,7 @@ class Setting extends Model
     /**
      * Website/brand ka naam — settings se aata hai (admin panel se badla ja sakta hai).
      */
-    public const DEFAULT_STORE_NAME = 'Diecast Collectors By Faizan';
+    public const DEFAULT_STORE_NAME = 'Faizan Diecasts';
 
     public static function storeName(): string
     {
