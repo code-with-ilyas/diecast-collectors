@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Services\ImageOptimizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -38,6 +39,39 @@ class ProfileController extends Controller
     }
 
     /**
+     * Profile photo (avatar) upload / replace karo.
+     * Sirf jpg/png/webp, zyada se zyada 2MB. Purani photo delete ho jati hai.
+     */
+    public function updateAvatar(Request $request, ImageOptimizer $optimizer): RedirectResponse
+    {
+        $request->validate([
+            'avatar' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
+        $user = $request->user();
+
+        $optimizer->delete($user->avatar);
+        $user->avatar = $optimizer->storeAvatar($request->file('avatar'));
+        $user->save();
+
+        return Redirect::route('profile.edit')->with('status', 'avatar-updated');
+    }
+
+    /**
+     * Profile photo hata do — wapas initials wala circle dikhega.
+     */
+    public function destroyAvatar(Request $request, ImageOptimizer $optimizer): RedirectResponse
+    {
+        $user = $request->user();
+
+        $optimizer->delete($user->avatar);
+        $user->avatar = null;
+        $user->save();
+
+        return Redirect::route('profile.edit')->with('status', 'avatar-removed');
+    }
+
+    /**
      * Delete the user's account.
      */
     public function destroy(Request $request): RedirectResponse
@@ -47,6 +81,8 @@ class ProfileController extends Controller
         ]);
 
         $user = $request->user();
+
+        app(ImageOptimizer::class)->delete($user->avatar);
 
         Auth::logout();
 

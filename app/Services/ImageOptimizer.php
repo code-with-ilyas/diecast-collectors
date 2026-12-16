@@ -55,6 +55,54 @@ class ImageOptimizer
     }
 
     /**
+     * Profile photo (avatar) store karo: beech se square crop karke
+     * 400x400 resize. Circle avatar mein har photo saaf dikhti hai.
+     *
+     * @return string Stored path (public disk ke andar)
+     */
+    public function storeAvatar(UploadedFile $file): string
+    {
+        $sourcePath = $file->getRealPath();
+        $image = $this->loadImage($sourcePath);
+
+        // GD se load na ho to asal file waisay hi store kar do
+        if ($image === null) {
+            return $file->store('avatars', 'public');
+        }
+
+        $extension = $this->outputExtension($sourcePath);
+        $path = 'avatars/' . time() . '_' . Str::random(10) . '.' . $extension;
+
+        $width = imagesx($image);
+        $height = imagesy($image);
+        $side = min($width, $height);
+        $srcX = (int) (($width - $side) / 2);
+        $srcY = (int) (($height - $side) / 2);
+
+        $square = imagecreatetruecolor(400, 400);
+        imagealphablending($square, false);
+        imagesavealpha($square, true);
+        $transparent = imagecolorallocatealpha($square, 0, 0, 0, 127);
+        imagefilledrectangle($square, 0, 0, 400, 400, $transparent);
+        imagecopyresampled($square, $image, 0, 0, $srcX, $srcY, 400, 400, $side, $side);
+
+        ob_start();
+        match ($extension) {
+            'webp' => imagewebp($square, null, 85),
+            'png' => imagepng($square, null, 6),
+            default => imagejpeg($square, null, 85),
+        };
+        $contents = ob_get_clean();
+
+        Storage::disk('public')->put($path, $contents);
+
+        imagedestroy($square);
+        imagedestroy($image);
+
+        return $path;
+    }
+
+    /**
      * Disk par maujood image ke liye thumbnail banao (purani images ke liye).
      * Thumbnail ka path wapas deta hai, na ban sakay to null.
      */

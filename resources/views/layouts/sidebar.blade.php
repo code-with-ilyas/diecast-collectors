@@ -113,14 +113,22 @@
             </svg>
             Blog Posts
         </a>
+
+        {{-- Account --}}
+        <div class="px-3 mt-6 mb-2 text-[10px] font-bold uppercase tracking-[0.15em] text-slate-600">Account</div>
+
+        <a href="{{ route('profile.edit') }}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {{ request()->routeIs('profile.*') ? 'bg-gradient-to-r from-violet-600/20 to-cyan-500/20 text-white border border-violet-500/30' : 'text-slate-400 hover:text-white hover:bg-white/[0.04]' }} transition-all">
+            <svg class="h-5 w-5 {{ request()->routeIs('profile.*') ? 'text-violet-400' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+            Profile
+        </a>
     </nav>
 
     {{-- User info --}}
     <div class="border-t border-white/[0.06] p-3">
         <div class="flex items-center gap-3 rounded-lg bg-white/[0.03] p-3">
-            <div class="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-cyan-400 text-sm font-bold text-white shadow-lg shadow-violet-500/30">
-                {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-            </div>
+            <x-user-avatar :user="Auth::user()" size="h-10 w-10 text-sm" />
             <div class="flex-1 min-w-0">
                 <div class="text-sm font-bold text-white truncate">{{ Auth::user()->name }}</div>
                 <div class="text-[11px] text-slate-500 truncate">{{ Auth::user()->email }}</div>
