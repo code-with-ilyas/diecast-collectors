@@ -59,7 +59,7 @@ class User extends Authenticatable
             return asset($this->avatar);
         }
 
-        return \Illuminate\Support\Facades\Storage::disk('public')->url($this->avatar);
+        return asset('storage/' . $this->avatar);
     }
 
     /**

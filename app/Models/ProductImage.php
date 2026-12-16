@@ -35,16 +35,20 @@ class ProductImage extends Model
     }
 
     // Accessor — full URL (bari image, detail page / lightbox ke liye)
+    // URL asset() se banta hai (SuperMart wala tareeqa): jis address par
+    // site khuli hai, photo bhi usi address se aati hai. Storage::url()
+    // APP_URL par munhasir tha — APP_URL wala domain resolve na ho to
+    // har photo toot jati thi.
     public function getUrlAttribute(): string
     {
-        return Storage::disk('public')->url($this->image_path);
+        return asset('storage/' . $this->image_path);
     }
 
     // Accessor — thumbnail URL (cards/lists ke liye; thumbnail file na ho to asal image)
     public function getThumbnailUrlAttribute(): string
     {
         if ($this->thumbnail_path && Storage::disk('public')->exists($this->thumbnail_path)) {
-            return Storage::disk('public')->url($this->thumbnail_path);
+            return asset('storage/' . $this->thumbnail_path);
         }
 
         return $this->url;
